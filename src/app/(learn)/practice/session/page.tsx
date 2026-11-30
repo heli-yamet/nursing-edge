@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EndSessionControl } from "@/components/EndSessionControl";
-import { LearnerShell } from "@/components/LearnerShell";
 import { OpenQuestion } from "@/components/OpenQuestion";
 import { requireAuthorizedLearner } from "@/lib/learner-gate";
 import { loadOpenPlayerQuestion } from "@/lib/player-load";
@@ -37,14 +36,11 @@ export default async function PracticeSessionPage() {
   }
 
   return (
-    <LearnerShell current="practice" dashboard>
-      <div className="pt-8">
+    <div className="pt-8">
       {loaded.result === "open" || loaded.result === "feedback" ? (
         <OpenQuestion
           key={loaded.position}
-          label={
-            loaded.type === "REVIEW" ? "Review" : TYPE_LABELS[loaded.type]
-          }
+          label={loaded.type === "REVIEW" ? "Review" : TYPE_LABELS[loaded.type]}
           position={loaded.position}
           size={loaded.size}
           questionVersionId={loaded.questionVersionId}
@@ -100,7 +96,6 @@ export default async function PracticeSessionPage() {
           </Link>
         </div>
       )}
-      </div>
-    </LearnerShell>
+    </div>
   );
 }

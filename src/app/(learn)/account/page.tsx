@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LearnerShell } from "@/components/LearnerShell";
 import { LearnerSignOutButton } from "@/components/LearnerSignOutButton";
 import { readLearnerShopifyLinked } from "@/lib/learner-access";
 import { requireEntryStep } from "@/lib/learner-gate";
@@ -21,7 +20,7 @@ export default async function AccountPage() {
     : null;
 
   return (
-    <LearnerShell current="account" dashboard>
+    <>
       <h1 className="pt-8 text-[28px] leading-tight font-semibold text-[#163A59] sm:text-[32px]">
         Account
       </h1>
@@ -59,6 +58,6 @@ export default async function AccountPage() {
         ) : null}
         <LearnerSignOutButton />
       </div>
-    </LearnerShell>
+    </>
   );
 }

@@ -29,13 +29,7 @@ function getClientPromise(): Promise<MongoClient> {
 export async function getDb(): Promise<Db> {
   const uri = getMongoUri();
   const client = await getClientPromise();
-  const db = client.db(resolveMongoDbName(uri));
-  const globalMongo = globalThis as GlobalMongo;
-  if (!globalMongo._schemaIndexes) {
-    globalMongo._schemaIndexes = ensureIndexes(db);
-  }
-  await globalMongo._schemaIndexes;
-  return db;
+  return client.db(resolveMongoDbName(uri));
 }
 
 export async function runInTransaction<T>(
