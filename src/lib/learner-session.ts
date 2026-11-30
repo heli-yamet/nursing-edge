@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { LEARNER_COOKIE } from "@/lib/learner-session-constants";
 
-export const LEARNER_COOKIE = "learner_session";
+export { LEARNER_COOKIE };
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type LearnerTokenPayload = {

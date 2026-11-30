@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { LEARNER_COOKIE } from "@/lib/learner-session";
+import { LEARNER_COOKIE } from "@/lib/learner-session-constants";
 
 const PROTECTED_PREFIXES = [
   "/home",
