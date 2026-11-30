@@ -51,6 +51,15 @@ export async function learnerHasDueReview(
   return cycle !== null;
 }
 
+export async function learnerHasReviewHistory(
+  learnerId: string,
+): Promise<boolean> {
+  const row = await (
+    await reviewCycles()
+  ).findOne({ learner_id: learnerId }, { projection: { _id: 1 } });
+  return row !== null;
+}
+
 export async function readReviewOutlook(
   learnerId: string,
   now: Date = new Date(),

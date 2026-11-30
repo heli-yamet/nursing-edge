@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LearnerShell } from "@/components/LearnerShell";
+import { SessionQuestionList } from "@/components/SessionQuestionList";
 import { SessionResultsView } from "@/components/SessionResults";
+import { readLatestEndedQuestionDetails } from "@/lib/ended-session-questions";
 import { endedSessionCopy } from "@/lib/end-session";
 import { requireAuthorizedLearner } from "@/lib/learner-gate";
 import { readLatestEndedResults } from "@/lib/mongo-session-store";
@@ -24,7 +26,10 @@ export default async function SessionEndedPage() {
   if (active) {
     redirect("/practice/session");
   }
-  const results = await readLatestEndedResults(learner.learner_id);
+  const [results, questions] = await Promise.all([
+    readLatestEndedResults(learner.learner_id),
+    readLatestEndedQuestionDetails(learner.learner_id),
+  ]);
   if (!results) {
     redirect("/practice");
   }
@@ -39,6 +44,7 @@ export default async function SessionEndedPage() {
           {endedSessionCopy(totalAnswered(results))}
         </p>
         <SessionResultsView results={results} />
+        {questions ? <SessionQuestionList questions={questions} /> : null}
         <Link
           href="/practice"
           className="mt-6 inline-flex min-h-[48px] items-center rounded-[10px] bg-[#0B7F86] px-5 text-base font-medium text-white hover:bg-[#08666C]"

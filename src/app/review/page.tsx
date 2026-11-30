@@ -7,7 +7,13 @@ import { ReviewStartButton } from "@/components/ReviewStartButton";
 import { requireAuthorizedLearner } from "@/lib/learner-gate";
 import { loadOpenPlayerQuestion } from "@/lib/player-load";
 import { readActiveSession } from "@/lib/practice-setup";
-import { loadReviewPreview } from "@/lib/review-setup";
+import { reviewIdleCopy } from "@/lib/review-idle-copy";
+import {
+  learnerHasReviewHistory,
+  loadReviewPreview,
+  readReviewOutlook,
+} from "@/lib/review-setup";
+import { WhatHappensNext } from "@/components/WhatHappensNext";
 import { REVIEW_ASSIGNMENT_CAP } from "@/lib/review-session";
 
 export const metadata: Metadata = {
@@ -18,6 +24,23 @@ export const dynamic = "force-dynamic";
 
 const buttonClass =
   "mt-6 inline-flex min-h-[48px] items-center rounded-[10px] bg-[#0B7F86] px-5 text-base font-medium text-white hover:bg-[#08666C]";
+
+async function ReviewIdlePanel({ learnerId }: { learnerId: string }) {
+  const [hasHistory, outlook] = await Promise.all([
+    learnerHasReviewHistory(learnerId),
+    readReviewOutlook(learnerId),
+  ]);
+  const idle = reviewIdleCopy(hasHistory, outlook);
+  return (
+    <div>
+      <h1 className="text-[28px] leading-tight font-semibold text-[#163A59] sm:text-[32px]">
+        Review
+      </h1>
+      <p className="mt-4 max-w-xl text-base leading-7 text-[#24313A]">{idle.body}</p>
+      {idle.showOutlook ? <WhatHappensNext outlook={outlook} /> : null}
+    </div>
+  );
+}
 
 export default async function ReviewPage() {
   const learner = await requireAuthorizedLearner();
@@ -42,15 +65,20 @@ export default async function ReviewPage() {
   const preview = active ? null : await loadReviewPreview(learner.learner_id);
 
   if (preview?.result === "none_due") {
+    const [hasHistory, outlook] = await Promise.all([
+      learnerHasReviewHistory(learner.learner_id),
+      readReviewOutlook(learner.learner_id),
+    ]);
+    const idle = reviewIdleCopy(hasHistory, outlook);
     return (
       <LearnerShell current="review" dashboard>
         <h1 className="pt-8 text-[28px] leading-tight font-semibold text-[#163A59] sm:text-[32px]">
           Review
         </h1>
         <p className="mt-4 max-w-xl text-base leading-7 text-[#24313A]">
-          No review items yet. Complete a practice session to begin building your
-          review.
+          {idle.body}
         </p>
+        {idle.showOutlook ? <WhatHappensNext outlook={outlook} /> : null}
       </LearnerShell>
     );
   }
@@ -157,15 +185,7 @@ export default async function ReviewPage() {
             </div>
           </div>
         ) : (
-          <div>
-            <h1 className="text-[28px] leading-tight font-semibold text-[#163A59] sm:text-[32px]">
-              Review
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-[#24313A]">
-              No review items yet. Complete a practice session to begin building
-              your review.
-            </p>
-          </div>
+          <ReviewIdlePanel learnerId={learner.learner_id} />
         )}
       </div>
     </LearnerShell>
