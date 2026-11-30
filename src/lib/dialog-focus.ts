@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -25,6 +25,9 @@ export function useDialogFocus({
   onClose: () => void;
   returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!active) {
       return;
@@ -42,10 +45,20 @@ export function useDialogFocus({
       focusables[0]?.focus();
     }
 
+    return () => {
+      previousFocus?.focus();
+    };
+  }, [active, panelRef, returnFocusRef]);
+
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || !panelRef.current) {
@@ -70,7 +83,6 @@ export function useDialogFocus({
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      previousFocus?.focus();
     };
-  }, [active, onClose, panelRef, returnFocusRef]);
+  }, [active, panelRef]);
 }
