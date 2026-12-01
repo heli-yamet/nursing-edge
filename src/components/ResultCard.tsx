@@ -1,7 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { EMPTY_DEEPER, type FactualReveal } from "@/lib/factual-reveal";
+import {
+  EMPTY_DEEPER,
+  type FactualReveal,
+  type RevealOption,
+} from "@/lib/factual-reveal";
 import { sixStateCopy } from "@/lib/six-state-copy";
 
 function InterpretationLines({
@@ -68,6 +72,44 @@ function SignalMark() {
   );
 }
 
+function AnswerBlock({
+  label,
+  options,
+  variant,
+  highlight,
+}: {
+  label: string;
+  options: RevealOption[];
+  variant: "yours" | "correct";
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={
+        highlight
+          ? "rounded-[10px] border border-[#F0C4C4] bg-[#FEF8F8] px-3 py-3"
+          : undefined
+      }
+    >
+      <p className="text-xs font-semibold tracking-[0.14em] text-[#5C6B74] uppercase">
+        {label}
+      </p>
+      <ul className="mt-2 grid gap-2">
+        {options.map((option) => (
+          <li
+            key={option.option_id}
+            className={`text-lg leading-7 text-[#163A59] ${
+              variant === "correct" ? "font-semibold" : "font-medium"
+            }`}
+          >
+            {option.displayed_option}. {option.option_text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ChevronMark({ open }: { open: boolean }) {
   return (
     <svg
@@ -122,19 +164,25 @@ export function ResultCard({ reveal }: { reveal: FactualReveal }) {
         </h2>
       </div>
       <div className="px-5 py-5">
-        <p className="text-xs font-semibold tracking-[0.14em] text-[#5C6B74] uppercase">
-          Correct answer
-        </p>
-        <ul className="mt-2 grid gap-2">
-          {reveal.correct_options.map((option) => (
-            <li
-              key={option.option_id}
-              className="text-lg leading-7 font-semibold text-[#163A59]"
-            >
-              {option.displayed_option}. {option.option_text}
-            </li>
-          ))}
-        </ul>
+        <AnswerBlock
+          label={
+            reveal.selection.length === 1 ? "Your answer" : "Your answers"
+          }
+          options={reveal.selection}
+          variant="yours"
+          highlight={!correct}
+        />
+        <div className="mt-4">
+          <AnswerBlock
+            label={
+              reveal.correct_options.length === 1
+                ? "Correct answer"
+                : "Correct answers"
+            }
+            options={reveal.correct_options}
+            variant="correct"
+          />
+        </div>
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#F3F6F4] px-3 py-1.5 text-sm text-[#24313A]">
           <SignalMark />
           <span>
