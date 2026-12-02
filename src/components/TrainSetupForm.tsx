@@ -5,21 +5,21 @@ import { useState } from "react";
 import { LEARNER_TOPICS } from "@/lib/learner-topics";
 import {
   ALL_TOPICS,
-  DEFAULT_PRACTICE_SIZE,
+  DEFAULT_TRAIN_SIZE,
   INSUFFICIENT_SUPPLY_MESSAGE,
-  PRACTICE_SIZES,
-  practiceScopeLabel,
+  TRAIN_SIZES,
+  trainScopeLabel,
   sizeIsAvailable,
-  type PracticeScope,
-  type PracticeSize,
-  type PracticeSupply,
-} from "@/lib/practice-options";
+  type TrainScope,
+  type TrainSize,
+  type TrainSupply,
+} from "@/lib/train-options";
 
-const SCOPE_IDS: PracticeScope[] = [
+const SCOPE_IDS: TrainScope[] = [
   ALL_TOPICS,
   ...LEARNER_TOPICS.map((topic) => topic.topic_id),
 ];
-const SCOPES = SCOPE_IDS.map((id) => ({ id, label: practiceScopeLabel(id) }));
+const SCOPES = SCOPE_IDS.map((id) => ({ id, label: trainScopeLabel(id) }));
 
 type StartResponse = {
   result?: string;
@@ -43,18 +43,18 @@ function startErrorMessage(status: number, payload: StartResponse): string {
 const optionClass =
   "flex min-h-[48px] cursor-pointer items-center gap-3 rounded-[10px] border border-[#D9E1E5] bg-white px-4 text-base text-[#24313A] has-[:checked]:border-[#0B7F86] has-[:checked]:bg-[#E8F5F5] has-[:checked]:font-medium has-[:checked]:text-[#163A59] has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-[#F7F9FA] has-[:disabled]:text-[#66727A] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#0B7F86]";
 
-export function PracticeSetupForm({ supply }: { supply: PracticeSupply }) {
-  const [scope, setScope] = useState<PracticeScope>(ALL_TOPICS);
-  const [size, setSize] = useState<PracticeSize | null>(DEFAULT_PRACTICE_SIZE);
+export function TrainSetupForm({ supply }: { supply: TrainSupply }) {
+  const [scope, setScope] = useState<TrainScope>(ALL_TOPICS);
+  const [size, setSize] = useState<TrainSize | null>(DEFAULT_TRAIN_SIZE);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
 
-  const available = PRACTICE_SIZES.filter((option) =>
+  const available = TRAIN_SIZES.filter((option) =>
     sizeIsAvailable(supply[scope], option),
   );
   const selectedSize = size !== null && available.includes(size) ? size : null;
-  const someUnavailable = available.length < PRACTICE_SIZES.length;
+  const someUnavailable = available.length < TRAIN_SIZES.length;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,7 +114,7 @@ export function PracticeSetupForm({ supply }: { supply: PracticeSupply }) {
           Select Size
         </legend>
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
-          {PRACTICE_SIZES.map((option) => {
+          {TRAIN_SIZES.map((option) => {
             const disabled = !available.includes(option);
             return (
               <label key={option} className={optionClass}>

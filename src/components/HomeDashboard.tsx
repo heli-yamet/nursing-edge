@@ -17,7 +17,7 @@ export type HomeSessionCard = {
 };
 
 const SESSION_KIND: Record<SessionType, string> = {
-  PRACTICE: "practice",
+  TRAIN: "train",
   CALIBRATION: "baseline",
   REVIEW: "review",
 };
@@ -26,7 +26,7 @@ function continueHref(type: SessionType): string {
   if (type === "REVIEW") {
     return HOME_ACTIONS.review.href;
   }
-  return "/practice/session";
+  return "/train/session";
 }
 
 export function HomeDashboard({
@@ -46,7 +46,7 @@ export function HomeDashboard({
   });
   const primary = order[0];
   const continuing = primary === "continue-session" && session ? session : null;
-  const practice = continuing
+  const trainAction = continuing
     ? {
         href: continueHref(continuing.type),
         label: HOME_ACTIONS["continue-session"].label,
@@ -57,16 +57,16 @@ export function HomeDashboard({
           label: HOME_ACTIONS.review.label,
         }
       : {
-          href: HOME_ACTIONS["start-practice"].href,
+          href: HOME_ACTIONS["start-train"].href,
           label: "Start Session",
         };
   const eyebrow = continuing
     ? continuing.type === "REVIEW"
       ? "Review"
-      : "Practice"
+      : "Train"
     : primary === "review"
       ? "Review"
-      : "Practice";
+      : "Train";
   const completed = continuing
     ? Math.min(continuing.submitted, continuing.size)
     : 0;
@@ -84,8 +84,8 @@ export function HomeDashboard({
             Welcome back, {firstName}.
           </h1>
           <p className="mt-3 max-w-md text-base leading-7 text-[#5C6B74]">
-            Keep building your confidence — a little focused practice every day
-            makes a big difference.
+            Keep building your confidence — a little training every day makes a
+            big difference.
           </p>
         </div>
         <div className="flex flex-col items-start gap-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-0">
@@ -113,7 +113,7 @@ export function HomeDashboard({
         className="grid grid-cols-1 gap-4 lg:grid-cols-12"
       >
         <Link
-          href={practice.href}
+          href={trainAction.href}
           className={`group flex items-start gap-4 rounded-[20px] bg-gradient-to-br from-[#14959C] to-[#0A6A70] p-6 text-white shadow-[0_10px_28px_rgba(11,127,134,0.22)] transition hover:from-[#17A0A8] hover:to-[#0B747A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163A59] ${
             session ? "lg:col-span-5" : "lg:col-span-4"
           }`}
@@ -124,7 +124,7 @@ export function HomeDashboard({
               {eyebrow}
             </span>
             <span className="mt-1 block text-xl font-semibold">
-              {practice.label}
+              {trainAction.label}
             </span>
             {continuing ? (
               <>
@@ -180,8 +180,8 @@ export function HomeDashboard({
             You&apos;re on the right track.
           </span>
           <span className="mt-1 block text-sm leading-6 text-[#5C6B74]">
-            Each question you practice helps you grow into the confident nurse
-            you&apos;re meant to be.
+            Each question you work through in Train helps you grow into the
+            confident nurse you&apos;re meant to be.
           </span>
         </span>
       </section>
@@ -214,8 +214,8 @@ function QuietAction({ id }: { id: HomeActionId }) {
   }
   return (
     <QuietCard
-      href={HOME_ACTIONS["start-practice"].href}
-      eyebrow="Practice"
+      href={HOME_ACTIONS["start-train"].href}
+      eyebrow="Train"
       title="Start Session"
       body="Choose a topic and work through a set of questions."
       icon={<SmallPlayMark />}

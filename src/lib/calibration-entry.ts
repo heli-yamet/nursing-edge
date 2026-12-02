@@ -47,12 +47,12 @@ export function planCalibrationAssignment(
   return { ok: true, assigned_versions: assigned };
 }
 
-export type PracticeEntryView = "baseline-choice" | "setup";
+export type TrainEntryView = "baseline-choice" | "setup";
 
-export function practiceEntryView(input: {
+export function trainEntryView(input: {
   calibrationState: CalibrationState;
   baselineAvailable: boolean;
-}): PracticeEntryView {
+}): TrainEntryView {
   if (input.calibrationState === "NOT_CHOSEN" && input.baselineAvailable) {
     return "baseline-choice";
   }

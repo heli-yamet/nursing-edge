@@ -5,9 +5,9 @@ import {
 } from "@/lib/calibration-blueprint";
 import {
   planCalibrationAssignment,
-  practiceEntryView,
+  trainEntryView,
   readCalibrationState,
-  type PracticeEntryView,
+  type TrainEntryView,
 } from "@/lib/calibration-entry";
 import {
   findAttemptsByLearner,
@@ -20,49 +20,49 @@ import type {
   QuestionVersion,
   Session,
 } from "@/lib/learner-types";
-import type { PracticeSupply } from "@/lib/practice-options";
+import type { TrainSupply } from "@/lib/train-options";
 import {
   lastAttemptByQuestion,
-  practiceCandidates,
-  practiceSupply,
-  type PracticeCandidate,
-} from "@/lib/practice-selection";
+  trainCandidates,
+  trainSupply,
+  type TrainCandidate,
+} from "@/lib/train-selection";
 import {
   startBaselineSession,
   type StartBaselineResult,
 } from "@/lib/calibration-session";
 import { readLearnerAccess } from "@/lib/learner-access";
-import { practiceBarredVersionIds } from "@/lib/practice-role";
+import { trainBarredVersionIds } from "@/lib/train-role";
 import {
   createMongoBaselineStore,
   createMongoSessionStore,
 } from "@/lib/mongo-session-store";
 import {
-  startPracticeSession,
-  type PracticePool,
+  startTrainSession,
+  type TrainPool,
   type StartSessionResult,
-} from "@/lib/practice-session";
+} from "@/lib/train-session";
 
-export type PracticeSetupData = {
-  view: PracticeEntryView;
-  supply: PracticeSupply;
+export type TrainSetupData = {
+  view: TrainEntryView;
+  supply: TrainSupply;
 };
 
-type PracticeContent = {
+type TrainContent = {
   published: QuestionVersion[];
   blueprint: CalibrationBlueprint | null;
-  candidates: PracticeCandidate[];
+  candidates: TrainCandidate[];
 };
 
-async function readPracticeContent(): Promise<PracticeContent> {
-  const [published, questionRows, blueprint, practiceBarred, calibrationIds] =
+async function readTrainContent(): Promise<TrainContent> {
+  const [published, questionRows, blueprint, trainBarred, calibrationIds] =
     await Promise.all([
       (await questionVersions())
         .find({ publication_status: "PUBLISHED" }, { projection: { _id: 0 } })
         .toArray(),
       (await questions()).find({}, { projection: { _id: 0 } }).toArray(),
       getActiveCalibrationBlueprint(),
-      practiceBarredVersionIds(),
+      trainBarredVersionIds(),
       calibrationQuestionIds(),
     ]);
   const questionMap = new Map<string, Question>(
@@ -75,20 +75,20 @@ async function readPracticeContent(): Promise<PracticeContent> {
   return {
     published,
     blueprint,
-    candidates: practiceCandidates(
+    candidates: trainCandidates(
       published,
       questionMap,
       reserved,
-      practiceBarred,
+      trainBarred,
     ),
   };
 }
 
-export async function loadPracticeSetup(
+export async function loadTrainSetup(
   learnerId: string,
-): Promise<PracticeSetupData> {
+): Promise<TrainSetupData> {
   const [content, calibrationState] = await Promise.all([
-    readPracticeContent(),
+    readTrainContent(),
     readCalibrationState(learnerId),
   ]);
   const versionMap = new Map<string, QuestionVersion>(
@@ -96,18 +96,18 @@ export async function loadPracticeSetup(
   );
 
   return {
-    view: practiceEntryView({
+    view: trainEntryView({
       calibrationState,
       baselineAvailable: planCalibrationAssignment(content.blueprint, versionMap)
         .ok,
     }),
-    supply: practiceSupply(content.candidates),
+    supply: trainSupply(content.candidates),
   };
 }
 
-export async function loadPracticePool(learnerId: string): Promise<PracticePool> {
+export async function loadTrainPool(learnerId: string): Promise<TrainPool> {
   const [content, attempts, allVersions] = await Promise.all([
-    readPracticeContent(),
+    readTrainContent(),
     findAttemptsByLearner(learnerId),
     (await questionVersions())
       .find({}, { projection: { _id: 0, question_version_id: 1, question_id: 1 } })
@@ -134,7 +134,7 @@ export async function startLearnerBaselineSession(
     store: await createMongoBaselineStore(),
     hasAccess: () => readLearnerAccess(learnerId),
     loadPlan: async () => {
-      const content = await readPracticeContent();
+      const content = await readTrainContent();
       const versionMap = new Map<string, QuestionVersion>(
         content.published.map((version) => [version.question_version_id, version]),
       );
@@ -146,17 +146,17 @@ export async function startLearnerBaselineSession(
   });
 }
 
-export async function startLearnerPracticeSession(input: {
+export async function startLearnerTrainSession(input: {
   learnerId: string;
   scope: unknown;
   size: unknown;
 }): Promise<StartSessionResult> {
-  return startPracticeSession({
+  return startTrainSession({
     learnerId: input.learnerId,
     scope: input.scope,
     size: input.size,
     store: await createMongoSessionStore(),
     hasAccess: () => readLearnerAccess(input.learnerId),
-    loadPool: () => loadPracticePool(input.learnerId),
+    loadPool: () => loadTrainPool(input.learnerId),
   });
 }

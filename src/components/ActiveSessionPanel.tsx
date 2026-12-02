@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { EndSessionControl } from "@/components/EndSessionControl";
 import type { Session } from "@/lib/learner-types";
-import { practiceScopeLabel } from "@/lib/practice-options";
+import { trainScopeLabel } from "@/lib/train-options";
 
 const TYPE_LABELS: Record<Session["type"], string> = {
-  PRACTICE: "Practice",
+  TRAIN: "Train",
   REVIEW: "Review",
   CALIBRATION: "Baseline",
 };
@@ -28,14 +28,14 @@ export function ActiveSessionPanel({ session }: { session: Session }) {
         <dd>
           {session.type === "REVIEW"
             ? "Due questions"
-            : practiceScopeLabel(session.scope)}
+            : trainScopeLabel(session.scope)}
         </dd>
         <dt className="font-medium text-[#163A59]">Questions</dt>
         <dd>{session.assigned_versions.length}</dd>
       </dl>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Link
-          href={session.type === "REVIEW" ? "/review" : "/practice/session"}
+          href={session.type === "REVIEW" ? "/review" : "/train/session"}
           className="inline-flex min-h-[48px] items-center justify-center rounded-[10px] bg-[#0B7F86] px-5 text-base font-medium text-white hover:bg-[#08666C]"
         >
           Continue Session
@@ -45,7 +45,7 @@ export function ActiveSessionPanel({ session }: { session: Session }) {
         ) : (
           <EndSessionControl
             label="End Session and Start New"
-            nextHref="/practice"
+            nextHref="/train"
           />
         )}
       </div>

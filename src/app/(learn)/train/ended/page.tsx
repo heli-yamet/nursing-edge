@@ -7,7 +7,7 @@ import { readLatestEndedQuestionDetails } from "@/lib/ended-session-questions";
 import { endedSessionCopy } from "@/lib/end-session";
 import { requireAuthorizedLearner } from "@/lib/learner-gate";
 import { readLatestEndedResults } from "@/lib/mongo-session-store";
-import { readActiveSession } from "@/lib/practice-setup";
+import { readActiveSession } from "@/lib/train-setup";
 import { RESULTS_TITLES, totalAnswered } from "@/lib/session-results";
 
 export const metadata: Metadata = {
@@ -16,21 +16,21 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function SessionEndedPage() {
+export default async function TrainSessionEndedPage() {
   const learner = await requireAuthorizedLearner();
   const active = await readActiveSession(learner.learner_id);
   if (active?.type === "REVIEW") {
     redirect("/review");
   }
   if (active) {
-    redirect("/practice/session");
+    redirect("/train/session");
   }
   const [results, questions] = await Promise.all([
     readLatestEndedResults(learner.learner_id),
     readLatestEndedQuestionDetails(learner.learner_id),
   ]);
   if (!results) {
-    redirect("/practice");
+    redirect("/train");
   }
 
   return (
@@ -44,10 +44,10 @@ export default async function SessionEndedPage() {
       <SessionResultsView results={results} />
       {questions ? <SessionQuestionList questions={questions} /> : null}
       <Link
-        href="/practice"
+        href="/train"
         className="mt-6 inline-flex min-h-[48px] items-center rounded-[10px] bg-[#0B7F86] px-5 text-base font-medium text-white hover:bg-[#08666C]"
       >
-        Start Practice
+        Start Train
       </Link>
     </div>
   );

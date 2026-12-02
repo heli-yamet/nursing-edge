@@ -52,7 +52,7 @@ export function ProgressPagePanel() {
         <ProgressView progress={progress} />
       ) : progress ? (
         <p className="mt-4 max-w-xl text-base leading-7 text-[#24313A]">
-          Complete your first practice session to begin building your Review and
+          Complete your first Train session to begin building your Review and
           Progress.
         </p>
       ) : null}

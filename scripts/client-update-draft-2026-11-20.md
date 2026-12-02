@@ -13,9 +13,9 @@ Here is the Friday checkpoint for the week of **16 November** (Monday was a holi
 1. **Accessibility (Tue–Thu)** — Keyboard/focus, screen-reader labels and polite post-commit announcements, contrast and 48px targets on narrow layouts. Notes for the Developer Complete package live under `nursing-edge/scripts/accessibility-keyboard-focus.md`, `accessibility-screen-reader.md`, and `accessibility-contrast-mobile.md`. Status changelog **0.0.30–0.0.32**.
 
 2. **Friday launch scenario pass** — We traced the required threads in code and unit tests (apps were not started locally):
-   - Paid or manually granted access → registration and Home/Practice/Review/Progress.
-   - Revoked access → learner sent to Account; Practice/Review APIs refuse with `not_authorized`.
-   - Practice commit, Review from due cycles, pre-commit safety (no answer key before commit).
+   - Paid or manually granted access → registration and Home/Train/Review/Progress.
+   - Revoked access → learner sent to Account; Train/Review APIs refuse with `not_authorized`.
+   - Train commit, Review from due cycles, pre-commit safety (no answer key before commit).
    - Admin Overview and Learning Evidence remain read-only GET views.
    - **Restore resume:** the 12 Nov dev clone drill still shows verification **passed** with the same ACTIVE session and attempt totals after restore; production operators use **Super Admin → Database** (Blob backup/restore).
 
@@ -33,7 +33,7 @@ Target **Wednesday 25 November** for the full package: delay reset, document 05 
 
 ### Optional next step from your side
 
-If you want a human pass before the 25 Nov gate, we can schedule a short staging walkthrough (Practice commit, Review due, revoked test account, 390px layout spot-check). No action required if you prefer to wait for the packaged handoff.
+If you want a human pass before the 25 Nov gate, we can schedule a short staging walkthrough (Train commit, Review due, revoked test account, 390px layout spot-check). No action required if you prefer to wait for the packaged handoff.
 
 Thanks,  
 Charles

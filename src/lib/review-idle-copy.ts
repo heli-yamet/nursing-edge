@@ -11,7 +11,7 @@ export function reviewIdleCopy(
 ): ReviewIdleCopy {
   if (!hasReviewHistory) {
     return {
-      body: "No review items yet. Complete a practice session to begin building your review.",
+      body: "No review items yet. Complete a Train session to begin building your review.",
       showOutlook: false,
     };
   }

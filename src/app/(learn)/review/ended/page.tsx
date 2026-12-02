@@ -7,7 +7,7 @@ import { readLatestEndedQuestionDetails } from "@/lib/ended-session-questions";
 import { endedSessionCopy } from "@/lib/end-session";
 import { requireAuthorizedLearner } from "@/lib/learner-gate";
 import { readLatestEndedResults } from "@/lib/mongo-session-store";
-import { readActiveSession } from "@/lib/practice-setup";
+import { readActiveSession } from "@/lib/train-setup";
 import { RESULTS_TITLES, totalAnswered } from "@/lib/session-results";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default async function ReviewEndedPage() {
     redirect("/review");
   }
   if (active) {
-    redirect("/practice/session");
+    redirect("/train/session");
   }
   const [results, questions] = await Promise.all([
     readLatestEndedResults(learner.learner_id, ["REVIEW"]),

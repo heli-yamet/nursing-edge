@@ -7,7 +7,7 @@ import {
   type TopicBindingLookup,
 } from "@/lib/learner-progress";
 import { learnerTopicForName, type LearnerTopicId } from "@/lib/learner-topics";
-import { reviewOwnerBarredVersionIds } from "@/lib/practice-role";
+import { reviewOwnerBarredVersionIds } from "@/lib/train-role";
 import { topicBindings } from "@/lib/relationship-collections";
 import type { TopicBinding } from "@/lib/relationship-types";
 

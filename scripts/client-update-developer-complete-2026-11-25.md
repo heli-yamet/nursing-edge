@@ -13,7 +13,7 @@ Hi —
 | Area | Delivered capability |
 | --- | --- |
 | **Learner** | Register and sign-in, Shopify or manual access, Terms and orientation, Home with Review outlook |
-| **Practice** | Assignment, commit, six-state confidence, session Results, Progress accuracy and topic evidence |
+| **Train** | Assignment, commit, six-state confidence, session Results, Progress accuracy and topic evidence |
 | **Review** | Due Repair and Confirmation at **24h** and **72h**, session cap and ordering per v5.3 R3, physiology support skip, pre-commit player (no answer key before commit), post-commit rationales and teaching |
 | **Results / Progress** | Session and clinical-only counts; eight-topic evidence; change evidence rules |
 | **Admin** | Content Imports (upload, publish, pause, delete staged), **Links** Approve/Ban, **Teaching** Approve/Ban, eligibility summary, question detail and usage, Overview, Learners and Review Trace, Learning Evidence, Audit, pseudonymous learner export, Super Admin Database backup/restore |

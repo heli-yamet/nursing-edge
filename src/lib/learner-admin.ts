@@ -6,6 +6,7 @@ import {
   CYCLE_STATE_LABELS,
   DEFERRED_REASON_LABELS,
   reviewEffectLabel,
+  SESSION_TYPE_LABELS,
 } from "@/lib/learner-admin-present";
 import {
   attempts,
@@ -47,7 +48,7 @@ export type LearnerSummary = {
   access_summary: string;
   calibration_summary: string;
   activity: {
-    practice_sessions: number;
+    train_sessions: number;
     review_sessions: number;
     calibration_sessions: number;
     committed_attempts: number;
@@ -314,14 +315,14 @@ export async function loadReviewTrace(input: {
       .toArray(),
   ]);
 
-  let sourceSessionType = "Practice";
+  let sourceSessionType = SESSION_TYPE_LABELS.TRAIN;
   if (sourceAttempt) {
     const sourceSession = await (await sessions()).findOne(
       { session_id: sourceAttempt.session_id },
       { projection: { _id: 0, type: 1 } },
     );
     if (sourceSession) {
-      sourceSessionType = sourceSession.type;
+      sourceSessionType = SESSION_TYPE_LABELS[sourceSession.type];
     }
   }
 
@@ -413,7 +414,7 @@ function summarizeActivity(
   cycleRows: ReviewCycle[],
 ) {
   return {
-    practice_sessions: sessionRows.filter((row) => row.type === "PRACTICE").length,
+    train_sessions: sessionRows.filter((row) => row.type === "TRAIN").length,
     review_sessions: sessionRows.filter((row) => row.type === "REVIEW").length,
     calibration_sessions: sessionRows.filter((row) => row.type === "CALIBRATION")
       .length,

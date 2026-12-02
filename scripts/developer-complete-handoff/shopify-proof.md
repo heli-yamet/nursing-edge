@@ -13,7 +13,7 @@ Covers:
 - Reconcile and repaid restore paths (`reconcileShopifyEntitlements`, `mergeUnclaimedEntitlement`)
 - Email normalization and unclaimed entitlement merge
 
-**Related learner access tests:** `learner-account.test.ts`, `grant-invitation.test.ts`, `practice-session.test.ts` / `calibration-session.test.ts` (`not_authorized` when revoked).
+**Related learner access tests:** `learner-account.test.ts`, `grant-invitation.test.ts`, `practice-session.test.ts` (Train) / `calibration-session.test.ts` (`not_authorized` when revoked).
 
 **Launch scenario #8:** Mapped in [launch-scenarios.md](../launch-scenarios.md) — **Passed** (unit).
 

@@ -16,7 +16,7 @@ import {
 } from "@/lib/session-results";
 
 export const EVIDENCE_SESSION_TYPES = [
-  "PRACTICE",
+  "TRAIN",
   "REVIEW",
   "CALIBRATION",
 ] as const;
@@ -323,7 +323,7 @@ export function parseLearningEvidenceFilters(
     ) {
       return {
         ok: false,
-        reason: "session_type must be PRACTICE, REVIEW, or CALIBRATION.",
+        reason: "session_type must be TRAIN, REVIEW, or CALIBRATION.",
       };
     }
     session_type = sessionRaw as EvidenceSessionType;

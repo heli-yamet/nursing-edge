@@ -17,7 +17,7 @@ import type {
   ReviewTransition,
   SessionType,
 } from "@/lib/learner-types";
-import { reviewOwnerBarredVersionIds } from "@/lib/practice-role";
+import { reviewOwnerBarredVersionIds } from "@/lib/train-role";
 import { topicBindings } from "@/lib/relationship-collections";
 import type { TopicBinding } from "@/lib/relationship-types";
 import { learnerTopicForName, type LearnerTopicId } from "@/lib/learner-topics";
@@ -152,7 +152,7 @@ export async function loadLearningEvidence(
 
   const enriched: EnrichedAttempt[] = [];
   for (const row of attemptRows) {
-    const sessionType = sessionTypes.get(row.session_id) ?? "PRACTICE";
+    const sessionType = sessionTypes.get(row.session_id) ?? "TRAIN";
     const format = formats.get(row.question_version_id);
     if (!format) {
       continue;

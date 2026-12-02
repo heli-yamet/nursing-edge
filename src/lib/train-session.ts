@@ -1,15 +1,15 @@
 import { newPermanentId } from "@/lib/ids";
 import { CURRENT_RULE_SET_VERSION, type Session } from "@/lib/learner-types";
 import {
-  isPracticeScope,
-  isPracticeSize,
-  type PracticeScope,
-  type PracticeSize,
-} from "@/lib/practice-options";
+  isTrainScope,
+  isTrainSize,
+  type TrainScope,
+  type TrainSize,
+} from "@/lib/train-options";
 import {
-  selectPracticeVersions,
-  type PracticeCandidate,
-} from "@/lib/practice-selection";
+  selectTrainVersions,
+  type TrainCandidate,
+} from "@/lib/train-selection";
 import { sessionQuestionsAreUnique } from "@/lib/session-rules";
 
 export type SessionStore = {
@@ -17,8 +17,8 @@ export type SessionStore = {
   insert(session: Session): Promise<"inserted" | "duplicate_active">;
 };
 
-export type PracticePool = {
-  candidates: PracticeCandidate[];
+export type TrainPool = {
+  candidates: TrainCandidate[];
   lastAttemptedAt: Map<string, Date>;
 };
 
@@ -29,22 +29,22 @@ export type StartSessionResult =
   | { result: "invalid_request" }
   | { result: "not_authorized" };
 
-export async function startPracticeSession(input: {
+export async function startTrainSession(input: {
   learnerId: string;
   scope: unknown;
   size: unknown;
   store: SessionStore;
   hasAccess: () => Promise<boolean>;
-  loadPool: () => Promise<PracticePool>;
+  loadPool: () => Promise<TrainPool>;
   now?: Date;
   random?: () => number;
   newId?: () => string;
 }): Promise<StartSessionResult> {
-  if (!isPracticeScope(input.scope) || !isPracticeSize(input.size)) {
+  if (!isTrainScope(input.scope) || !isTrainSize(input.size)) {
     return { result: "invalid_request" };
   }
-  const scope: PracticeScope = input.scope;
-  const size: PracticeSize = input.size;
+  const scope: TrainScope = input.scope;
+  const size: TrainSize = input.size;
 
   if (!(await input.hasAccess())) {
     return { result: "not_authorized" };
@@ -56,7 +56,7 @@ export async function startPracticeSession(input: {
   }
 
   const pool = await input.loadPool();
-  const selection = selectPracticeVersions({
+  const selection = selectTrainVersions({
     candidates: pool.candidates,
     scope,
     size,
@@ -70,13 +70,13 @@ export async function startPracticeSession(input: {
     selection.assigned_versions.length !== size ||
     !sessionQuestionsAreUnique(selection.assigned_versions)
   ) {
-    throw new Error("practice selection broke its size or uniqueness rule");
+    throw new Error("train selection broke its size or uniqueness rule");
   }
 
   const session: Session = {
     session_id: (input.newId ?? newPermanentId)(),
     learner_id: input.learnerId,
-    type: "PRACTICE",
+    type: "TRAIN",
     scope,
     size,
     state: "ACTIVE",

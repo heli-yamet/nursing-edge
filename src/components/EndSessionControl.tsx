@@ -17,7 +17,7 @@ export function EndSessionControl({
   disabled = false,
 }: {
   label: "End Session" | "End Session and Start New";
-  nextHref: "/practice/ended" | "/practice" | "/review/ended";
+  nextHref: "/train/ended" | "/train" | "/review/ended";
   disabled?: boolean;
 }) {
   const router = useRouter();

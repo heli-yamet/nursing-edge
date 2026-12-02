@@ -5,7 +5,7 @@ import { OpenQuestion } from "@/components/OpenQuestion";
 import { ReviewStartButton } from "@/components/ReviewStartButton";
 import { requireAuthorizedLearner } from "@/lib/learner-gate";
 import { loadOpenPlayerQuestion } from "@/lib/player-load";
-import { readActiveSession } from "@/lib/practice-setup";
+import { readActiveSession } from "@/lib/train-setup";
 import { reviewIdleCopy } from "@/lib/review-idle-copy";
 import {
   learnerHasReviewHistory,
@@ -54,7 +54,7 @@ export default async function ReviewPage() {
         <p className="mt-4 max-w-xl text-base leading-7 text-[#24313A]">
           Another session is open. Finish or end it before starting Review.
         </p>
-        <Link href="/practice/session" className={buttonClass}>
+        <Link href="/train/session" className={buttonClass}>
           Continue Session
         </Link>
       </>
@@ -156,9 +156,9 @@ export default async function ReviewPage() {
         ) : (
           <div>
             <p className="text-base leading-7 text-[#24313A]">
-              A practice session is open.
+              A Train session is open.
             </p>
-            <Link href="/practice/session" className={buttonClass}>
+            <Link href="/train/session" className={buttonClass}>
               Continue Session
             </Link>
           </div>

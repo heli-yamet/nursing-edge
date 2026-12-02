@@ -9,10 +9,10 @@ Tuesday accessibility work for the learner and admin apps: tab order, visible `:
 | Positive `tabIndex` on non-interactive wrappers | None found in learner or admin UI |
 | Learner nav (`LearnerNav`) | `min-h-[48px]` links, `aria-current`, visible focus ring |
 | Admin nav (`AdminNav`) | Same pattern plus sign-out |
-| Practice setup, session (`OpenQuestion`) | Fieldsets, option labels with `has-[:focus-visible]:outline`, primary/secondary actions at 48px |
+| Train setup, session (`OpenQuestion`) | Fieldsets, option labels with `has-[:focus-visible]:outline`, primary/secondary actions at 48px |
 | End session (`EndSessionControl`) | Inline `alertdialog` with focus trap and return to trigger |
 | Home dashboard action links | `focus-visible` on primary and quiet cards |
-| Practice / Review **ended** (`practice/ended`, `review/ended`) | Primary next actions at `min-h-[48px]`; focus via global `:focus-visible` |
+| Train / Review **ended** (`train/ended`, `review/ended`) | Primary next actions at `min-h-[48px]`; focus via global `:focus-visible` |
 | **Progress** (`LearnerShell` + `ProgressView`) | Same shell skip link and nav focus pattern as other journeys |
 | **Review Interview** (`ReviewInterview`) | Textarea and primary/secondary actions use `focus-visible` and 48px buttons |
 | Admin imports | Tab list with `role="tab"` / `tabpanel`; question detail modal returns focus to opener |

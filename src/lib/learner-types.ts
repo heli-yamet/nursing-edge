@@ -19,7 +19,7 @@ export type PublicationStatus = "STAGED" | "PUBLISHED";
 export type SourceTrack = "CCRN" | "NCLEX";
 export type ImportLineOutcome = "PASSED" | "FAILED" | "UNCHANGED";
 
-export type SessionType = "PRACTICE" | "REVIEW" | "CALIBRATION";
+export type SessionType = "TRAIN" | "REVIEW" | "CALIBRATION";
 export type SessionState = "ACTIVE" | "COMPLETED" | "ENDED";
 
 export type SessionDraft = {
@@ -83,7 +83,7 @@ export type AssignedVersion = {
   position: number;
   question_id: string;
   question_version_id: string;
-  /** Set on Review assignments. Practice and Calibration leave it unset. */
+  /** Set on Review assignments. Train and Calibration leave it unset. */
   review_kind?: ReviewAssignmentKind;
   /** Clinical cycle this assignment serves. */
   cycle_id?: string;

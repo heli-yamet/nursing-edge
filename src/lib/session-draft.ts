@@ -130,7 +130,7 @@ export async function saveSessionDraft(input: {
   if (!version || version.question_id !== assignment.question_id) {
     return { result: "unavailable" };
   }
-  if (version.practice_barred && session.type !== "REVIEW") {
+  if (version.train_barred && session.type !== "REVIEW") {
     return { result: "unavailable" };
   }
   const optionIds = version.options.map((option) => option.option_id);

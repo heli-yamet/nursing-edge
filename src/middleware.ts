@@ -4,7 +4,7 @@ import { LEARNER_COOKIE } from "@/lib/learner-session-constants";
 
 const PROTECTED_PREFIXES = [
   "/home",
-  "/practice",
+  "/train",
   "/progress",
   "/review",
   "/account",
@@ -32,7 +32,7 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/home/:path*",
-    "/practice/:path*",
+    "/train/:path*",
     "/progress/:path*",
     "/review/:path*",
     "/account/:path*",

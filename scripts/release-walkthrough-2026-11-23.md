@@ -10,9 +10,9 @@ Developer Complete walkthrough uses one aligned triple of commits across the thr
 
 ## What to verify on staging (when access is available)
 
-1. Paid or manual grant → learner can open Practice and Review.
-2. Revoked grant → redirect to `/account`; Practice and Review APIs return `not_authorized`.
-3. Practice commit → six-state choice opens Repair or Confirmation cycle with due times consistent with policy (spot-check labels and Review queue, not wall-clock wait).
+1. Paid or manual grant → learner can open Train and Review.
+2. Revoked grant → redirect to `/account`; Train and Review APIs return `not_authorized`.
+3. Train commit → six-state choice opens Repair or Confirmation cycle with due times consistent with policy (spot-check labels and Review queue, not wall-clock wait).
 4. Due Review → learner can start session; pre-commit player omits answer key and rationales.
 5. Admin Overview and Learning Evidence → read-only (no POST).
 6. Backup/restore drill or operator acknowledgment per `mongodb-restore.md`.

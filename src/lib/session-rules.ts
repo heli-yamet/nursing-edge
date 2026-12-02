@@ -7,7 +7,7 @@ import {
 
 export type HomeActionId =
   | "continue-session"
-  | "start-practice"
+  | "start-train"
   | "review"
   | "progress";
 
@@ -15,19 +15,19 @@ export const HOME_ACTIONS: Record<
   HomeActionId,
   { href: string; label: string }
 > = {
-  "continue-session": { href: "/practice", label: "Continue Session" },
-  "start-practice": { href: "/practice", label: "Start Practice" },
+  "continue-session": { href: "/train", label: "Continue Session" },
+  "start-train": { href: "/train", label: "Train" },
   review: { href: "/review", label: "Review" },
   progress: { href: "/progress", label: "Progress" },
 };
 
 export type PlayableSessionType = Extract<
   SessionType,
-  "PRACTICE" | "CALIBRATION" | "REVIEW"
+  "TRAIN" | "CALIBRATION" | "REVIEW"
 >;
 
 export function sessionIsPlayable(type: SessionType): type is PlayableSessionType {
-  return type === "PRACTICE" || type === "CALIBRATION" || type === "REVIEW";
+  return type === "TRAIN" || type === "CALIBRATION" || type === "REVIEW";
 }
 
 export function sessionCountsAsActive(state: SessionState | null): boolean {
@@ -42,9 +42,9 @@ export function homeActionOrder(input: {
     return ["continue-session", "review", "progress"];
   }
   if (input.reviewDue) {
-    return ["review", "start-practice", "progress"];
+    return ["review", "start-train", "progress"];
   }
-  return ["start-practice", "review", "progress"];
+  return ["start-train", "review", "progress"];
 }
 
 export function canStartQuestionSession(

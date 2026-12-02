@@ -28,11 +28,11 @@ export function isReservedForCalibration(
 export function isMvpEligible(
   version: QuestionVersion,
   reservedIds: ReadonlySet<string> = new Set(),
-  practiceBarredIds: ReadonlySet<string> = new Set(),
+  trainBarredIds: ReadonlySet<string> = new Set(),
 ): boolean {
   return (
     !isReservedForCalibration(version.question_version_id, reservedIds) &&
-    !practiceBarredIds.has(version.question_version_id) &&
+    !trainBarredIds.has(version.question_version_id) &&
     isLearnerEligible(version) &&
     isSupportedInteraction(version.format)
   );
@@ -41,17 +41,17 @@ export function isMvpEligible(
 export function listEligibleVersions(
   versions: QuestionVersion[],
   reservedIds: ReadonlySet<string> = new Set(),
-  practiceBarredIds: ReadonlySet<string> = new Set(),
+  trainBarredIds: ReadonlySet<string> = new Set(),
 ): QuestionVersion[] {
   return versions.filter((version) =>
-    isMvpEligible(version, reservedIds, practiceBarredIds),
+    isMvpEligible(version, reservedIds, trainBarredIds),
   );
 }
 
 export function buildEligibilityReport(
   versions: QuestionVersion[],
   reservedIds: ReadonlySet<string> = new Set(),
-  practiceBarredIds: ReadonlySet<string> = new Set(),
+  trainBarredIds: ReadonlySet<string> = new Set(),
 ): EligibilityReport {
   let published = 0;
   let unsupported_interaction = 0;
@@ -73,7 +73,7 @@ export function buildEligibilityReport(
   const mvp_eligible = listEligibleVersions(
     versions,
     reservedIds,
-    practiceBarredIds,
+    trainBarredIds,
   ).length;
   return {
     imported,

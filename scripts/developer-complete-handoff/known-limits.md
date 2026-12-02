@@ -17,7 +17,7 @@
 ## Staging and human QA
 
 7. **Document 05 end-to-end** — Not manually run on deployed staging; automated scenario table in [launch-scenarios.md](../launch-scenarios.md) plus 23–24 Nov unit evidence.
-8. **390px spot-check** — Not performed (Practice submit, Review commit, admin import). See [accessibility.md](./accessibility.md).
+8. **390px spot-check** — Not performed (Train submit, Review commit, admin import). See [accessibility.md](./accessibility.md).
 9. **Accessibility** — No full keyboard or screen-reader walk on staging; partial unit coverage only.
 
 ## Integrations and ops

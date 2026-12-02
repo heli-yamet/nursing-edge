@@ -69,7 +69,7 @@ export function buildLearnerTimeline(input: {
       attempt_id: attempt.attempt_id,
       session_id: attempt.session_id,
       session_type:
-        input.sessionTypes.get(attempt.session_id) ?? ("PRACTICE" as const),
+        input.sessionTypes.get(attempt.session_id) ?? ("TRAIN" as const),
       position: attempt.position,
       question_id: attempt.question_id,
       question_version_id: attempt.question_version_id,

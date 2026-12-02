@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const ITEMS = [
   ["home", "/home", "Home"],
-  ["practice", "/practice", "Practice"],
+  ["train", "/train", "Train"],
   ["review", "/review", "Review"],
   ["progress", "/progress", "Progress"],
   ["account", "/account", "Account"],

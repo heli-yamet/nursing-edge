@@ -1,6 +1,6 @@
 import { learnerFromToken } from "@/lib/learner-auth";
 import { readLearnerSessionToken } from "@/lib/learner-cookie";
-import { authorizedLearnerContext, buildPracticePayload } from "@/lib/learner-portal";
+import { authorizedLearnerContext, buildTrainPayload } from "@/lib/learner-portal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,8 +18,8 @@ export async function GET() {
     if (!context.hasAccess) {
       return Response.json({ ok: false, error: "no_access" }, { status: 403 });
     }
-    const practice = await buildPracticePayload(learner.learner_id);
-    return Response.json({ ok: true, practice });
+    const train = await buildTrainPayload(learner.learner_id);
+    return Response.json({ ok: true, train });
   } catch (error) {
     const message = error instanceof Error ? error.message : "server_error";
     return Response.json({ ok: false, error: message }, { status: 500 });

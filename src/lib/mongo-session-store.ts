@@ -13,7 +13,7 @@ import {
 import { runInTransaction } from "@/lib/mongo";
 import type { ClientSession } from "mongodb";
 import type { SessionType } from "@/lib/learner-types";
-import type { SessionStore } from "@/lib/practice-session";
+import type { SessionStore } from "@/lib/train-session";
 import { sessionResults, type SessionResults } from "@/lib/session-results";
 
 function duplicateKey(error: unknown): Record<string, unknown> | null | false {
@@ -138,7 +138,7 @@ export async function endLearnerSession(
 
 export async function readLatestEndedResults(
   learnerId: string,
-  types: SessionType[] = ["PRACTICE", "CALIBRATION"],
+  types: SessionType[] = ["TRAIN", "CALIBRATION"],
 ): Promise<SessionResults | null> {
   const ended = await (await sessions()).findOne(
     {

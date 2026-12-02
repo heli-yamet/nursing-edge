@@ -20,7 +20,7 @@ Accessibility shipped across **0.0.30–0.0.32** (`nursing-edge-status`); launch
 | --- | --- |
 | Code + unit tests | Done |
 | Full keyboard / SR walk on staging | Optional client request |
-| 390px spot-check (Practice submit, Review commit, import upload) | **Not run** — listed in contrast-mobile handoff checklist |
+| 390px spot-check (Train submit, Review commit, import upload) | **Not run** — listed in contrast-mobile handoff checklist |
 
 ## Cross-links
 

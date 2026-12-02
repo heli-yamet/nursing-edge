@@ -23,7 +23,7 @@ import {
   sessions,
 } from "@/lib/learner-collections";
 import { learnerTopicName } from "@/lib/learner-topics";
-import { isPracticeBarredRole } from "@/lib/practice-role";
+import { isTrainBarredRole } from "@/lib/train-role";
 import {
   pauseFieldsAfterAdvance,
   REVIEW_CYCLE_COMPLETED,
@@ -178,7 +178,7 @@ export async function createMongoCommitStore(
             version.review_teaching?.concise_teaching_response,
           ),
         },
-        practice_barred: isPracticeBarredRole(role?.role),
+        train_barred: isTrainBarredRole(role?.role),
       };
       return scored;
     },

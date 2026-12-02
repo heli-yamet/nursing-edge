@@ -7,7 +7,7 @@ import {
   type CalibrationBlueprint,
   type Session,
 } from "@/lib/learner-types";
-import { ALL_TOPICS } from "@/lib/practice-options";
+import { ALL_TOPICS } from "@/lib/train-options";
 import { sessionQuestionsAreUnique } from "@/lib/session-rules";
 
 export type BaselineStore = {

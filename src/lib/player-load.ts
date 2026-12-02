@@ -1,9 +1,9 @@
 import { isSupportedInteraction } from "@/lib/eligibility-report";
 import { isValidAnswer } from "@/lib/answer-selection";
 import {
-  isPracticeBarredRole,
-  practiceRoleForVersion,
-} from "@/lib/practice-role";
+  isTrainBarredRole,
+  trainRoleForVersion,
+} from "@/lib/train-role";
 import { attempts, questionVersions } from "@/lib/learner-collections";
 import type { Confidence, SessionDraft, SessionType } from "@/lib/learner-types";
 import { reviewAssignmentKind } from "@/lib/review-follow";
@@ -18,7 +18,7 @@ import {
   toPreCommitQuestion,
   type PreCommitQuestion,
 } from "@/lib/player-question";
-import { readActiveSession } from "@/lib/practice-setup";
+import { readActiveSession } from "@/lib/train-setup";
 import { loadApprovedInterview } from "@/lib/mongo-interview-store";
 import { interviewOpening, type InterviewOpening } from "@/lib/review-interview";
 
@@ -64,12 +64,12 @@ export function questionCanBeDisplayed(
   role: string | null | undefined,
   sessionType?: SessionType,
 ): boolean {
-  const practiceGate = sessionType !== "REVIEW";
+  const trainGate = sessionType !== "REVIEW";
   return Boolean(
     version?.stem &&
       version.options &&
       isSupportedInteraction(version.format) &&
-      !(practiceGate && isPracticeBarredRole(role)),
+      !(trainGate && isTrainBarredRole(role)),
   );
 }
 
@@ -126,7 +126,7 @@ export async function loadOpenPlayerQuestion(
     { question_version_id: open.question_version_id },
     { projection: playerQuestionMongoProjection },
   );
-  const role = await practiceRoleForVersion(open.question_version_id);
+  const role = await trainRoleForVersion(open.question_version_id);
   if (!version || !questionCanBeDisplayed(version, role, session.type)) {
     return { result: "unavailable" };
   }
@@ -202,8 +202,8 @@ async function heldFeedback(
     { question_version_id: assignment.question_version_id },
     { projection: playerQuestionMongoProjection },
   );
-  const role = await practiceRoleForVersion(assignment.question_version_id);
-  if (isPracticeBarredRole(role) && type !== "REVIEW") {
+  const role = await trainRoleForVersion(assignment.question_version_id);
+  if (isTrainBarredRole(role) && type !== "REVIEW") {
     return { result: "unavailable" };
   }
   if (

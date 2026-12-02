@@ -9,7 +9,7 @@ import {
   type Session,
   type SixState,
 } from "@/lib/learner-types";
-import type { SessionStore } from "@/lib/practice-session";
+import type { SessionStore } from "@/lib/train-session";
 import {
   claimAlternates,
   matchPrioritySupports,

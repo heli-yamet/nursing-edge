@@ -5,10 +5,10 @@ import {
   reviewCycles,
   sessions,
 } from "@/lib/learner-collections";
-import { reviewOwnerBarredVersionIds } from "@/lib/practice-role";
+import { reviewOwnerBarredVersionIds } from "@/lib/train-role";
 import { loadApprovedReviewOffers } from "@/lib/review-offers";
 import { maps } from "@/lib/relationship-collections";
-import { ALL_TOPICS, isPracticeScope } from "@/lib/practice-options";
+import { ALL_TOPICS, isTrainScope } from "@/lib/train-options";
 import { createMongoSessionStore } from "@/lib/mongo-session-store";
 import { reviewOutlook, type ReviewOutlook } from "@/lib/review-outlook";
 import { isDueReviewCycle, isReviewStage, isSixState } from "@/lib/review-rules";
@@ -105,7 +105,7 @@ export async function loadDueOwnerSources(
   }
 
   const questionIds = [...new Set(due.map((cycle) => cycle.question_id))];
-  const [versionRows, questionRows, barred, attemptRows, latestPractice] =
+  const [versionRows, questionRows, barred, attemptRows, latestTrainSessions] =
     await Promise.all([
     (await questionVersions())
       .find(
@@ -140,7 +140,7 @@ export async function loadDueOwnerSources(
       .toArray(),
     (await sessions())
       .find(
-        { learner_id: learnerId, type: "PRACTICE" },
+        { learner_id: learnerId, type: "TRAIN" },
         { projection: { _id: 0, scope: 1, created_at: 1 } },
       )
       .sort({ created_at: -1 })
@@ -161,11 +161,9 @@ export async function loadDueOwnerSources(
       lastAttemptAt.set(attempt.question_id, attempt.committed_at);
     }
   }
-  const practiceScope = latestPractice[0]?.scope;
+  const trainScope = latestTrainSessions[0]?.scope;
   const focusedTopic =
-    isPracticeScope(practiceScope) && practiceScope !== ALL_TOPICS
-      ? practiceScope
-      : null;
+    isTrainScope(trainScope) && trainScope !== ALL_TOPICS ? trainScope : null;
   const versionsByQuestion = new Map<string, OwnerVersionCandidate[]>();
   for (const version of versionRows) {
     const candidate: OwnerVersionCandidate = {

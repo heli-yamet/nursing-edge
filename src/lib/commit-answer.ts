@@ -51,7 +51,7 @@ export type ScoredVersion = {
   learner_core_rationale: string;
   deeper?: DeeperExplanation;
   /** Set from the runtime role. Publication does not clear it. */
-  practice_barred?: boolean;
+  train_barred?: boolean;
 };
 
 export type CommitStore = {
@@ -256,7 +256,7 @@ export async function commitSessionAnswer(input: {
   const assignedVersion = await input.store.loadVersion(
     assignment.question_version_id,
   );
-  if (assignedVersion?.practice_barred && session.type !== "REVIEW") {
+  if (assignedVersion?.train_barred && session.type !== "REVIEW") {
     return { result: "unavailable" };
   }
 

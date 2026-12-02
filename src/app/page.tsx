@@ -13,7 +13,7 @@ export default async function Home() {
         Nursing Edge
       </h1>
       <p className="mt-4 max-w-xl text-base leading-7 text-[#24313A]">
-        Practice, Review, and Progress will live here. The learner app is in
+        Train, Review, and Progress will live here. The learner app is in
         progress.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">

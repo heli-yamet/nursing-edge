@@ -9,28 +9,28 @@ import {
   ALL_TOPICS,
   sizeIsAvailable,
   TOPIC_IDS,
-  type PracticeScope,
-  type PracticeSize,
-  type PracticeSupply,
-} from "@/lib/practice-options";
+  type TrainScope,
+  type TrainSize,
+  type TrainSupply,
+} from "@/lib/train-options";
 
-export type PracticeCandidate = {
+export type TrainCandidate = {
   question_id: string;
   question_version_id: string;
   topic_id: LearnerTopicId;
 };
 
-export function practiceCandidates(
+export function trainCandidates(
   versions: QuestionVersion[],
   questions: Map<string, Question>,
   reservedIds: ReadonlySet<string> = new Set(),
-  practiceBarredIds: ReadonlySet<string> = new Set(),
-): PracticeCandidate[] {
-  const byQuestion = new Map<string, PracticeCandidate>();
+  trainBarredIds: ReadonlySet<string> = new Set(),
+): TrainCandidate[] {
+  const byQuestion = new Map<string, TrainCandidate>();
   for (const version of listEligibleVersions(
     versions,
     reservedIds,
-    practiceBarredIds,
+    trainBarredIds,
   )) {
     const question = questions.get(version.question_id);
     if (!question || question.status !== "ACTIVE") {
@@ -60,17 +60,17 @@ export function practiceCandidates(
 }
 
 export function candidatesInScope(
-  candidates: PracticeCandidate[],
-  scope: PracticeScope,
-): PracticeCandidate[] {
+  candidates: TrainCandidate[],
+  scope: TrainScope,
+): TrainCandidate[] {
   if (scope === ALL_TOPICS) {
     return candidates;
   }
   return candidates.filter((candidate) => candidate.topic_id === scope);
 }
 
-export function practiceSupply(candidates: PracticeCandidate[]): PracticeSupply {
-  const supply = { [ALL_TOPICS]: candidates.length } as PracticeSupply;
+export function trainSupply(candidates: TrainCandidate[]): TrainSupply {
+  const supply = { [ALL_TOPICS]: candidates.length } as TrainSupply;
   for (const topic of LEARNER_TOPICS) {
     supply[topic.topic_id] = 0;
   }
@@ -107,17 +107,17 @@ export function shuffle<T>(items: T[], random: () => number): T[] {
   return copy;
 }
 
-export type PracticeSelection =
+export type TrainSelection =
   | { ok: true; assigned_versions: AssignedVersion[] }
   | { ok: false; reason: "insufficient_supply" };
 
-export function selectPracticeVersions(input: {
-  candidates: PracticeCandidate[];
-  scope: PracticeScope;
-  size: PracticeSize;
+export function selectTrainVersions(input: {
+  candidates: TrainCandidate[];
+  scope: TrainScope;
+  size: TrainSize;
   lastAttemptedAt: Map<string, Date>;
   random?: () => number;
-}): PracticeSelection {
+}): TrainSelection {
   const random = input.random ?? Math.random;
   const pool = candidatesInScope(input.candidates, input.scope);
   if (!sizeIsAvailable(pool.length, input.size)) {

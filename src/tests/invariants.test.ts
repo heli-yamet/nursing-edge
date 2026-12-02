@@ -40,10 +40,10 @@ describe("Phase 1 invariants", () => {
   it("1. allows only one active session across Practice and Review", () => {
     expect(canStartQuestionSession([])).toBe(true);
     expect(
-      canStartQuestionSession([{ state: "COMPLETED", type: "PRACTICE" }]),
+      canStartQuestionSession([{ state: "COMPLETED", type: "TRAIN" }]),
     ).toBe(true);
     expect(
-      canStartQuestionSession([{ state: "ACTIVE", type: "PRACTICE" }]),
+      canStartQuestionSession([{ state: "ACTIVE", type: "TRAIN" }]),
     ).toBe(false);
     expect(
       canStartQuestionSession([{ state: "ACTIVE", type: "REVIEW" }]),

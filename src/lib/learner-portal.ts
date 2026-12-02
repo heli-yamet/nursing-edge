@@ -3,7 +3,7 @@ import { readLearnerAccess } from "@/lib/learner-access";
 import { learnerEntryStep } from "@/lib/learner-entry";
 import type { Learner } from "@/lib/learner-types";
 import { readLearnerProgress } from "@/lib/mongo-progress";
-import { loadPracticeSetup, readActiveSession } from "@/lib/practice-setup";
+import { loadTrainSetup, readActiveSession } from "@/lib/train-setup";
 import type { ReviewOutlook } from "@/lib/review-outlook";
 import { readReviewOutlook } from "@/lib/review-setup";
 
@@ -60,12 +60,12 @@ export async function buildHomePayload(learnerId: string) {
   };
 }
 
-export async function buildPracticePayload(learnerId: string) {
+export async function buildTrainPayload(learnerId: string) {
   const active = await readActiveSession(learnerId);
   if (active) {
     return { view: "active" as const, session: active };
   }
-  const setup = await loadPracticeSetup(learnerId);
+  const setup = await loadTrainSetup(learnerId);
   if (!setup) {
     return { view: "empty" as const };
   }

@@ -35,7 +35,7 @@ export type ResultCounts = {
 };
 
 export type SessionResults =
-  | { type: "PRACTICE" | "CALIBRATION"; overall: ResultCounts }
+  | { type: "TRAIN" | "CALIBRATION"; overall: ResultCounts }
   | { type: "REVIEW"; clinical: ResultCounts; physiology: ResultCounts };
 
 export type ResultAttempt = Pick<
@@ -232,7 +232,7 @@ export function totalAnswered(results: SessionResults): number {
 }
 
 export const RESULTS_TITLES: Record<SessionType, string> = {
-  PRACTICE: "Practice Results",
+  TRAIN: "Train Results",
   CALIBRATION: "Baseline Results",
   REVIEW: "Review Results",
 };

@@ -5,7 +5,7 @@ import { EndSessionControl } from "@/components/EndSessionControl";
 import { OpenQuestion } from "@/components/OpenQuestion";
 import { requireAuthorizedLearner } from "@/lib/learner-gate";
 import { loadOpenPlayerQuestion } from "@/lib/player-load";
-import { readActiveSession } from "@/lib/practice-setup";
+import { readActiveSession } from "@/lib/train-setup";
 
 export const metadata: Metadata = {
   title: "Question",
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const TYPE_LABELS = {
-  PRACTICE: "Practice",
+  TRAIN: "Train",
   CALIBRATION: "Baseline",
 } as const;
 
-export default async function PracticeSessionPage() {
+export default async function TrainSessionPage() {
   const learner = await requireAuthorizedLearner();
   const active = await readActiveSession(learner.learner_id);
   if (active?.type === "REVIEW") {
@@ -26,7 +26,7 @@ export default async function PracticeSessionPage() {
   }
   const loaded = await loadOpenPlayerQuestion(learner.learner_id);
   if (loaded.result === "no_session") {
-    redirect("/practice");
+    redirect("/train");
   }
   if (
     (loaded.result === "open" || loaded.result === "feedback") &&
@@ -71,7 +71,7 @@ export default async function PracticeSessionPage() {
             saved.
           </p>
           <div className="mt-6">
-            <EndSessionControl label="End Session" nextHref="/practice/ended" />
+            <EndSessionControl label="End Session" nextHref="/train/ended" />
           </div>
         </div>
       ) : loaded.result === "none_open" ? (
@@ -80,19 +80,19 @@ export default async function PracticeSessionPage() {
             Every question in this session already has a submitted answer.
           </p>
           <div className="mt-6">
-            <EndSessionControl label="End Session" nextHref="/practice/ended" />
+            <EndSessionControl label="End Session" nextHref="/train/ended" />
           </div>
         </div>
       ) : (
         <div>
           <p className="text-base leading-7 text-[#24313A]">
-            This player opens a Practice or Baseline session.
+            This player opens a Train or Baseline session.
           </p>
           <Link
-            href="/practice"
+            href="/train"
             className="mt-6 inline-flex min-h-[48px] items-center rounded-[10px] bg-[#0B7F86] px-5 text-base font-medium text-white hover:bg-[#08666C]"
           >
-            Back to Practice
+            Back to Train
           </Link>
         </div>
       )}

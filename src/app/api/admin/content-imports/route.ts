@@ -14,7 +14,7 @@ import {
   inspectContentImportFile,
 } from "@/lib/content-import";
 import { buildEligibilityReport } from "@/lib/eligibility-report";
-import { practiceBarredVersionIds } from "@/lib/practice-role";
+import { trainBarredVersionIds } from "@/lib/train-role";
 import { runtimeRoles } from "@/lib/relationship-collections";
 import { createMongoContentStore } from "@/lib/mongo-content-store";
 import { createMongoRelationshipStore } from "@/lib/relationship-store";
@@ -42,14 +42,14 @@ export async function GET(req: Request) {
       return jsonWithAdminCors(req, { ok: true, lines });
     }
 
-    const [batches, imported, versions, calibrationIds, blueprint, practiceBarred, roles] =
+    const [batches, imported, versions, calibrationIds, blueprint, trainBarred, roles] =
       await Promise.all([
         store.listBatches(),
         store.listImportedQuestions(),
         store.listQuestionVersions(),
         calibrationQuestionIds(),
         getActiveCalibrationBlueprint(),
-        practiceBarredVersionIds(),
+        trainBarredVersionIds(),
         (await runtimeRoles())
           .find(
             {},
@@ -74,7 +74,7 @@ export async function GET(req: Request) {
         calibration_question: reserved.has(question.question_version_id),
         role: roleByVersion.get(question.question_version_id) ?? null,
       })),
-      eligibility: buildEligibilityReport(versions, reserved, practiceBarred),
+      eligibility: buildEligibilityReport(versions, reserved, trainBarred),
       calibration: blueprint
         ? {
             name: blueprint.name,

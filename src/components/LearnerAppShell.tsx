@@ -7,13 +7,13 @@ import { SkipToMain } from "@/components/SkipToMain";
 
 const PATH_NAV: Record<string, LearnerNavItem> = {
   "/home": "home",
-  "/practice": "practice",
+  "/train": "train",
   "/progress": "progress",
   "/review": "review",
   "/account": "account",
 };
 
-const DASHBOARD_PREFIXES = ["/home", "/practice", "/progress", "/review"];
+const DASHBOARD_PREFIXES = ["/home", "/train", "/progress", "/review"];
 
 function navForPath(pathname: string): LearnerNavItem {
   for (const [path, item] of Object.entries(PATH_NAV)) {
@@ -28,7 +28,7 @@ function shellOptions(pathname: string): { dashboard: boolean; wide: boolean } {
   const dashboard = DASHBOARD_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
-  const wide = pathname.startsWith("/practice/session") || pathname.startsWith("/review");
+  const wide = pathname.startsWith("/train/session") || pathname.startsWith("/review");
   return { dashboard, wide };
 }
 

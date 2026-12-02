@@ -2,8 +2,8 @@ import { learnerFromToken } from "@/lib/learner-auth";
 import { readLearnerSessionToken } from "@/lib/learner-cookie";
 import { learnerEntryStep } from "@/lib/learner-entry";
 import type { Session } from "@/lib/learner-types";
-import { INSUFFICIENT_SUPPLY_MESSAGE } from "@/lib/practice-options";
-import { startLearnerPracticeSession } from "@/lib/practice-setup";
+import { INSUFFICIENT_SUPPLY_MESSAGE } from "@/lib/train-options";
+import { startLearnerTrainSession } from "@/lib/train-setup";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: false, error: "invalid_request" }, { status: 400 });
     }
 
-    const outcome = await startLearnerPracticeSession({
+    const outcome = await startLearnerTrainSession({
       learnerId: learner.learner_id,
       scope: body.scope,
       size: body.size,

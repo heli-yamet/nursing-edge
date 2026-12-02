@@ -54,7 +54,7 @@ export async function getActiveCalibrationBlueprint(): Promise<CalibrationBluepr
   return (await calibrationBlueprints()).findOne({ active: true });
 }
 
-/** Versions on the current blueprint only. Practice exclusion uses `calibrationQuestionIds`. */
+/** Versions on the current blueprint only. Train exclusion uses `calibrationQuestionIds`. */
 export async function reservedCalibrationVersionIds(): Promise<Set<string>> {
   const active = await getActiveCalibrationBlueprint();
   return new Set(active?.question_version_ids ?? []);
@@ -122,7 +122,7 @@ export async function markCalibrationUploads(input: {
 }
 
 /**
- * Baseline questions stay out of Practice for good: anything uploaded as
+ * Baseline questions stay out of Train for good: anything uploaded as
  * Calibration, and anything on any blueprint, current or replaced.
  */
 export function calibrationQuestionIdsFrom(input: {

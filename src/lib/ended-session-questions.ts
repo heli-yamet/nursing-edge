@@ -143,7 +143,7 @@ function toScoredVersion(version: VersionRow) {
         version.review_teaching?.concise_teaching_response,
       ),
     },
-    practice_barred: false,
+    train_barred: false,
   };
 }
 
@@ -190,7 +190,7 @@ export function buildEndedQuestionDetails(
 
 export async function readLatestEndedQuestionDetails(
   learnerId: string,
-  types: SessionType[] = ["PRACTICE", "CALIBRATION"],
+  types: SessionType[] = ["TRAIN", "CALIBRATION"],
 ): Promise<EndedQuestionDetail[] | null> {
   const ended = await (await sessions()).findOne(
     {

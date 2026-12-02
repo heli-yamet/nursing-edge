@@ -98,7 +98,7 @@ export function OpenQuestion({
   initialConfidence = null,
   initialReveal = null,
   initialIsLast = false,
-  endHref = "/practice/ended",
+  endHref = "/train/ended",
   supportSkip = false,
   interview = null,
 }: {
@@ -113,7 +113,7 @@ export function OpenQuestion({
   initialConfidence?: Confidence | null;
   initialReveal?: FactualReveal | null;
   initialIsLast?: boolean;
-  endHref?: "/practice/ended" | "/review/ended";
+  endHref?: "/train/ended" | "/review/ended";
   supportSkip?: boolean;
   interview?: InterviewOpening | null;
 }) {

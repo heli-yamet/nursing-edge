@@ -34,7 +34,7 @@ Primary buttons (`#0B7F86` background, white label) are ~4.78:1 on the fill — 
 
 | Area | Status |
 | --- | --- |
-| Learner: submit, next, save/exit, end session, nav, practice setup, baseline choice, review start | `min-h-[48px]` on primary/secondary actions |
+| Learner: submit, next, save/exit, end session, nav, train setup, baseline choice, review start | `min-h-[48px]` on primary/secondary actions |
 | `OpenQuestion` answer rows and confidence tiles | 48px+ (confidence tiles `min-h-[72px]`) |
 | Admin: import upload actions, approve/ban, audit/apply, database backup/restore | 48px |
 | `ContentImportForm` file input | `file:min-h-[48px]` on the choose-file control |
@@ -47,8 +47,8 @@ Reviewed at component level (no browser automation; apps stay stopped).
 
 | Screen | Checks |
 | --- | --- |
-| Practice setup (`PracticeSetupForm`) | Full-width primary button; option stack; `min-h-[48px]` radios |
-| Practice / Review question (`OpenQuestion`) | `flex-col-reverse` action stack — primary submit on top on mobile; `w-full` buttons; add `min-w-0 max-w-full` on article and `break-words` on stem and option text |
+| Train setup (`TrainSetupForm`) | Full-width primary button; option stack; `min-h-[48px]` radios |
+| Train / Review question (`OpenQuestion`) | `flex-col-reverse` action stack — primary submit on top on mobile; `w-full` buttons; add `min-w-0 max-w-full` on article and `break-words` on stem and option text |
 | Review commit | Same `OpenQuestion` layout |
 | Baseline (`BaselineChoice`) | Stacked full-width buttons |
 | Admin content import (`ContentImportForm`) | `flex-wrap` on upload buttons; file control full width |
@@ -78,5 +78,5 @@ Reviewed at component level (no browser automation; apps stay stopped).
 - [x] Code changes above in repo
 - [x] Status changelog 0.0.32 (2026-11-19) in nursing-edge-status
 - [x] `npm test` in `nursing-edge` — workbook import suites skipped locally when xlsx absent; unrelated failures only
-- [ ] Manual spot-check at 390px width on staging when available (Practice submit, Review commit, import upload)
+- [ ] Manual spot-check at 390px width on staging when available (Train submit, Review commit, import upload)
 - [x] Fri launch scenarios and changelog 0.0.33 (2026-11-20) — see nursing-edge/scripts/launch-scenarios.md

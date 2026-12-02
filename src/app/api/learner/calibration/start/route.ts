@@ -2,7 +2,7 @@ import { learnerFromToken } from "@/lib/learner-auth";
 import { readLearnerSessionToken } from "@/lib/learner-cookie";
 import { learnerEntryStep } from "@/lib/learner-entry";
 import type { Session } from "@/lib/learner-types";
-import { startLearnerBaselineSession } from "@/lib/practice-setup";
+import { startLearnerBaselineSession } from "@/lib/train-setup";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

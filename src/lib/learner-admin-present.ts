@@ -39,7 +39,7 @@ export const CYCLE_STATE_LABELS: Record<ReviewCycleState, string> = {
 };
 
 export const SESSION_TYPE_LABELS: Record<SessionType, string> = {
-  PRACTICE: "Practice",
+  TRAIN: "Train",
   REVIEW: "Review",
   CALIBRATION: "Calibration",
 };
