@@ -22,6 +22,10 @@ export type AdminLearnerDirectoryRow = {
   profile_available: boolean;
 };
 
+function isoOrEmpty(value: Date | null | undefined): string {
+  return value instanceof Date ? value.toISOString() : "";
+}
+
 export function deriveAdminLearnerStatus(
   rows: readonly Entitlement[],
   now: Date = new Date(),
@@ -88,6 +92,7 @@ export async function listLearnersDirectory(
             source: 1,
             status: 1,
             paid_through_at: 1,
+            created_at: 1,
           },
         },
       )
@@ -121,7 +126,7 @@ export async function listLearnersDirectory(
       entitlementsByLearner.get(learner.learner_id) ?? [],
       now,
     ),
-    created_at: learner.created_at.toISOString(),
+    created_at: isoOrEmpty(learner.created_at),
     profile_available: true,
   }));
 
@@ -135,7 +140,7 @@ export async function listLearnersDirectory(
       email,
       first_name: "",
       status: "Granted (not registered)",
-      created_at: grant.created_at.toISOString(),
+      created_at: isoOrEmpty(grant.created_at),
       profile_available: false,
     });
   }
