@@ -12,17 +12,13 @@ import {
   attempts,
   calibrations,
   entitlements,
-  interviewDeliveries,
   learners,
-  questionVersions,
-  questions,
   reviewCycles,
   reviewTransitions,
   sessions,
 } from "@/lib/learner-collections";
 import { normalizeLearnerEmail } from "@/lib/learner-access";
 import type {
-  Attempt,
   Calibration,
   Entitlement,
   Learner,
@@ -30,17 +26,17 @@ import type {
   ReviewTransition,
   Session,
 } from "@/lib/learner-types";
-import {
-  buildLearnerTimeline,
-  mapInterviewDeliveries,
-  type TimelineEntry,
-} from "@/lib/learner-timeline";
+import type { TimelineEntry } from "@/lib/learner-timeline";
+
+export type LearnerProfileResult =
+  | { ok: true; learner: LearnerAdminProfile }
+  | { ok: false; reason: string };
 
 export type LearnerSearchResult =
   | { ok: true; learner: LearnerSummary }
   | { ok: false; reason: string };
 
-export type LearnerSummary = {
+export type LearnerAdminProfile = {
   learner_id: string;
   email: string;
   first_name: string;
@@ -55,6 +51,10 @@ export type LearnerSummary = {
     active_review_cycles: number;
     completed_review_cycles: number;
   };
+};
+
+/** @deprecated Use LearnerAdminProfile; timeline is loaded separately. */
+export type LearnerSummary = LearnerAdminProfile & {
   timeline: TimelineEntry[];
 };
 
@@ -130,7 +130,7 @@ export async function findLearnerByEmail(email: string): Promise<Learner | null>
 
 export async function loadLearnerAdminProfile(
   learnerId: string,
-): Promise<LearnerSearchResult> {
+): Promise<LearnerProfileResult> {
   const learner = await (await learners()).findOne(
     { learner_id: learnerId },
     { projection: { _id: 0, password_hash: 0 } },
@@ -143,9 +143,8 @@ export async function loadLearnerAdminProfile(
     entitlementRows,
     calibrationRow,
     sessionRows,
-    attemptRows,
+    committedAttemptCount,
     cycleRows,
-    deliveryRows,
   ] = await Promise.all([
     (await entitlements())
       .find(
@@ -158,113 +157,16 @@ export async function loadLearnerAdminProfile(
       { projection: { _id: 0 } },
     ),
     (await sessions())
-      .find({ learner_id: learnerId }, { projection: { _id: 0 } })
+      .find({ learner_id: learnerId }, { projection: { _id: 0, type: 1 } })
       .toArray(),
-    (await attempts())
-      .find({ learner_id: learnerId }, { projection: { _id: 0 } })
-      .sort({ committed_at: 1 })
-      .toArray(),
+    (await attempts()).countDocuments({ learner_id: learnerId }),
     (await reviewCycles())
-      .find({ learner_id: learnerId }, { projection: { _id: 0 } })
-      .toArray(),
-    (await interviewDeliveries())
-      .find({ learner_id: learnerId }, { projection: { _id: 0 } })
+      .find(
+        { learner_id: learnerId },
+        { projection: { _id: 0, state: 1 } },
+      )
       .toArray(),
   ]);
-
-  const cycleIds = cycleRows.map((cycle) => cycle.cycle_id);
-  const allTransitions =
-    cycleIds.length === 0
-      ? []
-      : await (
-          await reviewTransitions()
-        )
-          .find({ cycle_id: { $in: cycleIds } }, { projection: { _id: 0 } })
-          .toArray();
-
-  const versionIds = [
-    ...new Set(attemptRows.map((row) => row.question_version_id)),
-  ];
-  for (const session of sessionRows) {
-    for (const row of session.assigned_versions) {
-      versionIds.push(row.question_version_id);
-    }
-  }
-  const uniqueVersionIds = [...new Set(versionIds)];
-  const [versionRows, questionRows] = await Promise.all([
-    uniqueVersionIds.length === 0
-      ? []
-      : (await questionVersions())
-          .find(
-            { question_version_id: { $in: uniqueVersionIds } },
-            {
-              projection: {
-                _id: 0,
-                question_version_id: 1,
-                question_id: 1,
-                stem: 1,
-              },
-            },
-          )
-          .toArray(),
-    uniqueVersionIds.length === 0
-      ? []
-      : (await questions())
-          .find(
-            {
-              question_id: {
-                $in: [
-                  ...new Set(
-                    attemptRows.map((row) => row.question_id).concat(
-                      sessionRows.flatMap((session) =>
-                        session.assigned_versions.map((row) => row.question_id),
-                      ),
-                    ),
-                  ),
-                ],
-              },
-            },
-            { projection: { _id: 0, question_id: 1, selected_number: 1 } },
-          )
-          .toArray(),
-  ]);
-
-  const questionById = new Map(
-    questionRows.map((row) => [row.question_id, row.selected_number]),
-  );
-  const questionLabels = new Map<string, string>();
-  for (const version of versionRows) {
-    const number = questionById.get(version.question_id);
-    const prefix =
-      typeof number === "number" && number > 0
-        ? `Question ${number}`
-        : "Question";
-    const stem = version.stem?.trim().replace(/\s+/g, " ") ?? "";
-    const snippet =
-      stem.length > 72 ? `${stem.slice(0, 69).trimEnd()}…` : stem;
-    questionLabels.set(
-      version.question_version_id,
-      snippet ? `${prefix}: ${snippet}` : prefix,
-    );
-  }
-
-  const sessionTypes = new Map(
-    sessionRows.map((session) => [session.session_id, session.type]),
-  );
-  const transitionsByAttempt = groupTransitionsByAttempt(allTransitions);
-  const cycleByAttempt = mapCycleByAttempt(allTransitions);
-  const interviewsByAttemptKey = mapInterviewDeliveries(deliveryRows);
-  const supportSkips = collectSupportSkips(sessionRows, questionLabels);
-
-  const timeline = buildLearnerTimeline({
-    attempts: attemptRows,
-    transitionsByAttempt,
-    questionLabels,
-    sessionTypes,
-    cycleByAttempt,
-    interviewsByAttemptKey,
-    supportSkips,
-  });
 
   return {
     ok: true,
@@ -275,8 +177,11 @@ export async function loadLearnerAdminProfile(
       created_at: learner.created_at.toISOString(),
       access_summary: summarizeAccess(learner, entitlementRows),
       calibration_summary: summarizeCalibration(calibrationRow),
-      activity: summarizeActivity(sessionRows, attemptRows, cycleRows),
-      timeline,
+      activity: summarizeActivity(
+        sessionRows,
+        committedAttemptCount,
+        cycleRows,
+      ),
     },
   };
 }
@@ -409,23 +314,23 @@ function summarizeCalibration(row: Calibration | null): string {
 }
 
 function summarizeActivity(
-  sessionRows: Session[],
-  attemptRows: Attempt[],
-  cycleRows: ReviewCycle[],
+  sessionRows: Pick<Session, "type">[],
+  committedAttemptCount: number,
+  cycleRows: Pick<ReviewCycle, "state">[],
 ) {
   return {
     train_sessions: sessionRows.filter((row) => row.type === "TRAIN").length,
     review_sessions: sessionRows.filter((row) => row.type === "REVIEW").length,
     calibration_sessions: sessionRows.filter((row) => row.type === "CALIBRATION")
       .length,
-    committed_attempts: attemptRows.length,
+    committed_attempts: committedAttemptCount,
     active_review_cycles: cycleRows.filter((row) => row.state === "ACTIVE").length,
     completed_review_cycles: cycleRows.filter((row) => row.state === "COMPLETE")
       .length,
   };
 }
 
-function groupTransitionsByAttempt(
+export function groupTransitionsByAttempt(
   rows: ReviewTransition[],
 ): Map<string, ReviewTransition[]> {
   const grouped = new Map<string, ReviewTransition[]>();
@@ -437,7 +342,7 @@ function groupTransitionsByAttempt(
   return grouped;
 }
 
-function mapCycleByAttempt(rows: ReviewTransition[]): Map<string, string> {
+export function mapCycleByAttempt(rows: ReviewTransition[]): Map<string, string> {
   const map = new Map<string, string>();
   for (const row of rows) {
     if (row.reason === "commit") {
@@ -457,7 +362,7 @@ function mapCycleByAttempt(rows: ReviewTransition[]): Map<string, string> {
   return map;
 }
 
-function collectSupportSkips(
+export function collectSupportSkips(
   sessionRows: Session[],
   questionLabels: ReadonlyMap<string, string>,
 ): Omit<
@@ -493,9 +398,9 @@ function collectSupportSkips(
   return skips;
 }
 
-export async function searchLearnerByEmail(
+export async function loadLearnerAdminProfileByEmail(
   email: string,
-): Promise<LearnerSearchResult> {
+): Promise<LearnerProfileResult> {
   const normalized = normalizeLearnerEmail(email);
   if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
     return { ok: false, reason: "Enter a valid email." };

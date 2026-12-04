@@ -1,6 +1,6 @@
 import { emptyAdminCors, jsonWithAdminCors } from "@/lib/admin-http";
 import { requireActiveAdmin } from "@/lib/admin-request";
-import { searchLearnerByEmail } from "@/lib/learner-admin";
+import { listLearnersDirectory } from "@/lib/learner-admin-directory";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,12 +15,9 @@ export async function GET(req: Request) {
     if (!auth.ok) {
       return auth.response;
     }
-    const email = new URL(req.url).searchParams.get("email") ?? "";
-    const result = await searchLearnerByEmail(email);
-    if (!result.ok) {
-      return jsonWithAdminCors(req, { ok: false, reason: result.reason }, 404);
-    }
-    return jsonWithAdminCors(req, { ok: true, learner: result.learner });
+
+    const learners = await listLearnersDirectory();
+    return jsonWithAdminCors(req, { ok: true, learners });
   } catch (error) {
     const message = error instanceof Error ? error.message : "server_error";
     return jsonWithAdminCors(req, { ok: false, error: message }, 500);
