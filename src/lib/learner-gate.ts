@@ -22,18 +22,10 @@ export async function redirectSignedInLearner(): Promise<void> {
   }
 }
 
-export async function requireEntryStep(
-  expected: "terms" | "orientation" | "app",
-): Promise<Learner> {
+export async function requireEntryStep(expected: "app"): Promise<Learner> {
   const learner = await requireLearner();
   const step = learnerEntryStep(learner);
-  if (expected === "app") {
-    if (step !== "home") {
-      redirect(learnerEntryPath(learner));
-    }
-    return learner;
-  }
-  if (step !== expected) {
+  if (step !== "home") {
     redirect(learnerEntryPath(learner));
   }
   return learner;

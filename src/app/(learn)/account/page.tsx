@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LearnerSignOutButton } from "@/components/LearnerSignOutButton";
 import { readLearnerShopifyLinked } from "@/lib/learner-access";
-import { requireEntryStep } from "@/lib/learner-gate";
+import { requireLearner } from "@/lib/learner-gate";
 import { linkAndReadAccess } from "@/lib/learner-auth";
 import { manageSubscriptionUrlFromEnv } from "@/lib/shopify-link";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
-  const learner = await requireEntryStep("app");
+  const learner = await requireLearner();
   const access = await linkAndReadAccess(learner);
   const shopifyLinked = await readLearnerShopifyLinked(learner.learner_id);
   const manageSubscriptionUrl = shopifyLinked

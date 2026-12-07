@@ -11,6 +11,10 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { LearnerEntryStep } from "@/lib/learner-entry";
+import {
+  PRIVACY_NOTICE_PATH,
+  TERMS_OF_USE_PATH,
+} from "@/lib/legal-documents";
 
 export type LearnerMe = {
   learner_id: string;
@@ -29,6 +33,20 @@ const LearnerSessionContext = createContext<{
   state: SessionState;
   refresh: () => Promise<void>;
 } | null>(null);
+
+function welcomeAllowsPath(pathname: string | null): boolean {
+  if (!pathname) {
+    return false;
+  }
+  return (
+    pathname === "/home" ||
+    pathname.startsWith("/home/") ||
+    pathname === TERMS_OF_USE_PATH ||
+    pathname === PRIVACY_NOTICE_PATH ||
+    pathname === "/account" ||
+    pathname.startsWith("/account/")
+  );
+}
 
 export function LearnerSessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -52,15 +70,12 @@ export function LearnerSessionProvider({ children }: { children: ReactNode }) {
         return;
       }
       const me = data.me;
-      if (me.entry_step === "terms") {
-        router.replace("/terms");
-        return;
-      }
-      if (me.entry_step === "orientation") {
-        router.replace("/orientation");
+      if (me.entry_step === "welcome" && !welcomeAllowsPath(pathname)) {
+        router.replace("/home");
         return;
       }
       if (
+        me.entry_step === "home" &&
         !me.has_access &&
         pathname !== "/account" &&
         !pathname?.startsWith("/account/")

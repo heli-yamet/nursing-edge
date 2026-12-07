@@ -1,37 +1,39 @@
-export type LearnerEntryStep = "terms" | "orientation" | "home";
+import { learnerAcceptedCurrentLegalDocuments } from "@/lib/legal-documents";
 
-export type LearnerEntryPath = "/terms" | "/orientation" | "/home";
+export type LearnerEntryStep = "welcome" | "home";
+
+export type LearnerEntryPath = "/home";
+
+export function learnerNeedsWelcome(learner: {
+  terms_accepted_at: Date | null;
+  orientation_completed_at: Date | null;
+  legal_documents_version?: string | null;
+}): boolean {
+  return !learnerAcceptedCurrentLegalDocuments(learner);
+}
 
 export function learnerEntryStep(learner: {
   terms_accepted_at: Date | null;
   orientation_completed_at: Date | null;
+  legal_documents_version?: string | null;
 }): LearnerEntryStep {
-  if (!learner.terms_accepted_at) {
-    return "terms";
-  }
-  if (!learner.orientation_completed_at) {
-    return "orientation";
-  }
-  return "home";
+  return learnerNeedsWelcome(learner) ? "welcome" : "home";
 }
 
 export function entryDestination(value: string | undefined): LearnerEntryPath {
-  if (value === "/terms" || value === "/orientation" || value === "/home") {
+  if (value === "/home") {
     return value;
   }
-  return "/terms";
+  return "/home";
 }
 
 export function learnerEntryPath(learner: {
   terms_accepted_at: Date | null;
   orientation_completed_at: Date | null;
+  legal_documents_version?: string | null;
 }): LearnerEntryPath {
-  const step = learnerEntryStep(learner);
-  if (step === "terms") {
-    return "/terms";
-  }
-  if (step === "orientation") {
-    return "/orientation";
-  }
   return "/home";
 }
+
+/** Primary Train action label on Home when no active session and Review is not due. */
+export const HOME_START_SESSION_LABEL = "Start Session";

@@ -99,6 +99,7 @@ export type Learner = {
   email_verified: boolean;
   terms_accepted_at: Date | null;
   orientation_completed_at: Date | null;
+  legal_documents_version: string | null;
   created_at: Date;
 };
 

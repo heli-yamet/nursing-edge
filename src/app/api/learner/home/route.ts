@@ -12,8 +12,13 @@ export async function GET() {
       return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
     }
     const context = await authorizedLearnerContext(learner);
-    if (context.entryStep !== "home") {
-      return Response.json({ ok: false, error: "entry_incomplete" }, { status: 409 });
+    if (context.entryStep === "welcome") {
+      const home = await buildHomePayload(learner.learner_id);
+      return Response.json({
+        ok: true,
+        first_name: learner.first_name,
+        ...home,
+      });
     }
     if (!context.hasAccess) {
       return Response.json({ ok: false, error: "no_access" }, { status: 403 });

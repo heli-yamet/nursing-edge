@@ -8,6 +8,8 @@ const PROTECTED_PREFIXES = [
   "/progress",
   "/review",
   "/account",
+  "/terms-of-use",
+  "/privacy-notice",
 ] as const;
 
 function isProtected(pathname: string): boolean {
@@ -36,5 +38,7 @@ export const config = {
     "/progress/:path*",
     "/review/:path*",
     "/account/:path*",
+    "/terms-of-use/:path*",
+    "/privacy-notice/:path*",
   ],
 };

@@ -13,7 +13,7 @@ export async function POST() {
     }
 
     if (!learner.terms_accepted_at) {
-      return Response.json({ ok: false, next: "/terms" }, { status: 409 });
+      return Response.json({ ok: false, next: "/home" }, { status: 409 });
     }
 
     const updated = await completeOrientation(learner.learner_id);

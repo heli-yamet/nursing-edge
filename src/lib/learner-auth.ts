@@ -11,6 +11,7 @@ import {
   readLearnerAccess,
 } from "@/lib/learner-access";
 import { learners } from "@/lib/learner-collections";
+import { CURRENT_LEGAL_DOCUMENTS_VERSION } from "@/lib/legal-documents";
 import { getDb } from "@/lib/mongo";
 import type { Learner, LearnerCode } from "@/lib/learner-types";
 
@@ -198,6 +199,7 @@ export async function buildLearnerRecord(input: {
     email_verified: true,
     terms_accepted_at: null,
     orientation_completed_at: null,
+    legal_documents_version: null,
     created_at: input.now ?? new Date(),
   };
 }
@@ -293,6 +295,27 @@ export async function completeOrientation(
   await (await learners()).updateOne(
     { learner_id: learnerId, orientation_completed_at: null },
     { $set: { orientation_completed_at: now } },
+  );
+  return findLearnerById(learnerId);
+}
+
+export async function completeWelcomeOnboarding(
+  learnerId: string,
+  now: Date = new Date(),
+): Promise<Learner | null> {
+  const existing = await findLearnerById(learnerId);
+  if (!existing) {
+    return null;
+  }
+  await (await learners()).updateOne(
+    { learner_id: learnerId },
+    {
+      $set: {
+        terms_accepted_at: now,
+        orientation_completed_at: now,
+        legal_documents_version: CURRENT_LEGAL_DOCUMENTS_VERSION,
+      },
+    },
   );
   return findLearnerById(learnerId);
 }

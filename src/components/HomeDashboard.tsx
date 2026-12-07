@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { HOME_START_SESSION_LABEL } from "@/lib/learner-entry";
 import {
   HOME_ACTIONS,
   homeActionOrder,
@@ -58,7 +59,7 @@ export function HomeDashboard({
         }
       : {
           href: HOME_ACTIONS["start-train"].href,
-          label: "Start Session",
+          label: HOME_START_SESSION_LABEL,
         };
   const eyebrow = continuing
     ? continuing.type === "REVIEW"
@@ -216,7 +217,7 @@ function QuietAction({ id }: { id: HomeActionId }) {
     <QuietCard
       href={HOME_ACTIONS["start-train"].href}
       eyebrow="Train"
-      title="Start Session"
+      title={HOME_START_SESSION_LABEL}
       body="Choose a topic and work through a set of questions."
       icon={<SmallPlayMark />}
     />

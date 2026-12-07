@@ -19,11 +19,13 @@ export function useDialogFocus({
   panelRef,
   onClose,
   returnFocusRef,
+  closeOnEscape = true,
 }: {
   active: boolean;
   panelRef: RefObject<HTMLElement | null>;
   onClose: () => void;
   returnFocusRef?: RefObject<HTMLElement | null>;
+  closeOnEscape?: boolean;
 }) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -58,7 +60,9 @@ export function useDialogFocus({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onCloseRef.current();
+        if (closeOnEscape) {
+          onCloseRef.current();
+        }
         return;
       }
       if (event.key !== "Tab" || !panelRef.current) {
@@ -84,5 +88,5 @@ export function useDialogFocus({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [active, panelRef]);
+  }, [active, closeOnEscape, panelRef]);
 }

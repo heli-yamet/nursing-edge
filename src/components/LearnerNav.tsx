@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NursingEdgePulseIcon } from "@/components/NursingEdgePulseIcon";
 
 const ITEMS = [
   ["home", "/home", "Home"],
@@ -37,7 +38,8 @@ export function LearnerNav({
       <div
         className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-2 sm:px-6 ${learnerFrameClass({ wide, dashboard })}`}
       >
-        <span className="hidden text-lg font-semibold text-[#163A59] sm:inline">
+        <span className="hidden items-center gap-2 text-lg font-semibold text-[#163A59] sm:inline-flex">
+          <NursingEdgePulseIcon className="h-5 w-5 text-[#0B7F86]" />
           Nursing Edge
         </span>
         <nav
