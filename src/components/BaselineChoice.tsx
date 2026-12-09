@@ -30,7 +30,11 @@ export function BaselineChoice() {
         data.result === "already_active" ||
         data.result === "not_offered"
       ) {
-        router.refresh();
+        if (choice === "baseline" && data.result !== "not_offered") {
+          router.push("/train/session");
+        } else {
+          router.refresh();
+        }
         return;
       }
       setMessage(

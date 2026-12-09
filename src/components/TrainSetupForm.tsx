@@ -75,7 +75,7 @@ export function TrainSetupForm({ supply }: { supply: TrainSupply }) {
         payload.result === "created" ||
         payload.result === "already_active"
       ) {
-        router.refresh();
+        router.push("/train/session");
         return;
       }
       setError(startErrorMessage(response.status, payload));
