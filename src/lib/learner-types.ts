@@ -12,6 +12,7 @@ export type SixState =
 
 export type EntitlementSource = "SHOPIFY" | "MANUAL_GRANT";
 export type EntitlementStatus = "ACTIVE" | "REVOKED" | "EXPIRED";
+export type AccessPhase = "pending" | "awaiting";
 
 export type QuestionStatus = "ACTIVE" | "PAUSED" | "RETIRED";
 export type QuestionFormat = "MCQ" | "SATA";
@@ -122,19 +123,34 @@ export type Entitlement = {
   revoked_at: Date | null;
   created_at: Date;
   updated_at: Date;
+  access_phase?: AccessPhase | null;
+  request_name?: string | null;
+  request_context?: string | null;
+  approve_token_hash?: string | null;
+  reject_token_hash?: string | null;
+  action_token_expires_at?: Date | null;
 };
 
 export type AccessGrantOutcome = "GRANTED" | "REJECTED";
 
+export type AccessGrantAuditEvent =
+  | "MANUAL_GRANT"
+  | "REQUEST_SUBMITTED"
+  | "REQUEST_APPROVED"
+  | "REQUEST_REJECTED";
+
 export type AccessGrantAudit = {
   audit_id: string;
-  actor_admin_id: string;
+  actor_admin_id: string | null;
   email: string;
   occurred_at: Date;
   outcome: AccessGrantOutcome;
   reason: string | null;
   entitlement_id: string | null;
   invitation_sent?: boolean | null;
+  event?: AccessGrantAuditEvent | null;
+  request_name?: string | null;
+  request_context?: string | null;
 };
 
 export type Question = {

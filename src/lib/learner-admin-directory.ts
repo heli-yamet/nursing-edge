@@ -2,24 +2,30 @@ import {
   entitlements,
   learners,
 } from "@/lib/learner-collections";
-import { shopifyPaidThroughCovers } from "@/lib/learner-access";
+import {
+  hasActiveShopifyPurchase,
+  isEntitlementPending,
+  isEntitlementAwaitingRegistration,
+  manualGrantCoversAccess,
+} from "@/lib/access-request";
 import type { Entitlement } from "@/lib/learner-types";
 
 export type AdminLearnerDirectoryStatus =
+  | "Pending"
+  | "Awaiting"
+  | "Manually access grant"
   | "Purchased"
-  | "Granted"
-  | "Expired"
-  | "Revoked"
-  | "No access"
-  | "Granted (not registered)";
+  | "Expired";
 
 export type AdminLearnerDirectoryRow = {
   learner_id: string | null;
+  entitlement_id: string | null;
   email: string;
   first_name: string;
   status: AdminLearnerDirectoryStatus;
   created_at: string;
   profile_available: boolean;
+  request_context: string | null;
 };
 
 function isoOrEmpty(value: Date | null | undefined): string {
@@ -31,35 +37,28 @@ export function deriveAdminLearnerStatus(
   now: Date = new Date(),
 ): AdminLearnerDirectoryStatus {
   if (rows.length === 0) {
-    return "No access";
+    return "Expired";
   }
 
-  const activeShopify = rows.some(
-    (row) =>
-      row.status === "ACTIVE" &&
-      row.source === "SHOPIFY" &&
-      shopifyPaidThroughCovers(row.paid_through_at, now),
-  );
-  if (activeShopify) {
+  if (hasActiveShopifyPurchase(rows, now)) {
     return "Purchased";
   }
 
-  const activeManual = rows.some(
-    (row) => row.status === "ACTIVE" && row.source === "MANUAL_GRANT",
-  );
+  const activeManual = rows.some((row) => manualGrantCoversAccess(row, now));
   if (activeManual) {
-    return "Granted";
+    return "Manually access grant";
   }
 
-  if (rows.some((row) => row.status === "EXPIRED")) {
+  const hadShopify = rows.some((row) => row.source === "SHOPIFY");
+  if (hadShopify || rows.some((row) => row.status === "EXPIRED")) {
     return "Expired";
   }
 
   if (rows.length > 0 && rows.every((row) => row.status === "REVOKED")) {
-    return "Revoked";
+    return "Expired";
   }
 
-  return "No access";
+  return "Expired";
 }
 
 export async function listLearnersDirectory(
@@ -87,12 +86,16 @@ export async function listLearnersDirectory(
         {
           projection: {
             _id: 0,
+            entitlement_id: 1,
             learner_id: 1,
             email_hint: 1,
             source: 1,
             status: 1,
             paid_through_at: 1,
             created_at: 1,
+            access_phase: 1,
+            request_name: 1,
+            request_context: 1,
           },
         },
       )
@@ -100,17 +103,16 @@ export async function listLearnersDirectory(
   ]);
 
   const entitlementsByLearner = new Map<string, Entitlement[]>();
-  const pendingGrants: Entitlement[] = [];
+  const unregisteredManual: Entitlement[] = [];
 
   for (const row of entitlementRows) {
-    if (row.learner_id === null) {
-      if (
-        row.source === "MANUAL_GRANT" &&
-        row.status === "ACTIVE" &&
-        row.email_hint
-      ) {
-        pendingGrants.push(row);
+    if (row.learner_id === null && row.email_hint) {
+      if (row.source === "MANUAL_GRANT") {
+        unregisteredManual.push(row);
       }
+      continue;
+    }
+    if (row.learner_id === null) {
       continue;
     }
     const list = entitlementsByLearner.get(row.learner_id) ?? [];
@@ -120,6 +122,7 @@ export async function listLearnersDirectory(
 
   const rows: AdminLearnerDirectoryRow[] = learnerRows.map((learner) => ({
     learner_id: learner.learner_id,
+    entitlement_id: null,
     email: learner.email,
     first_name: learner.first_name,
     status: deriveAdminLearnerStatus(
@@ -128,20 +131,33 @@ export async function listLearnersDirectory(
     ),
     created_at: isoOrEmpty(learner.created_at),
     profile_available: true,
+    request_context: null,
   }));
 
-  for (const grant of pendingGrants) {
+  for (const grant of unregisteredManual) {
     const email = grant.email_hint!.trim().toLowerCase();
     if (rows.some((row) => row.email === email)) {
       continue;
     }
+    let status: AdminLearnerDirectoryStatus;
+    if (isEntitlementPending(grant)) {
+      status = "Pending";
+    } else if (isEntitlementAwaitingRegistration(grant)) {
+      status = "Awaiting";
+    } else if (manualGrantCoversAccess(grant, now)) {
+      status = "Manually access grant";
+    } else {
+      status = "Expired";
+    }
     rows.push({
       learner_id: null,
+      entitlement_id: grant.entitlement_id,
       email,
-      first_name: "",
-      status: "Granted (not registered)",
+      first_name: grant.request_name ?? "",
+      status,
       created_at: isoOrEmpty(grant.created_at),
       profile_available: false,
+      request_context: grant.request_context ?? null,
     });
   }
 

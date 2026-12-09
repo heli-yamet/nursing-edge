@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LearnerRegisterForm } from "@/components/LearnerRegisterForm";
 import { redirectSignedInLearner } from "@/lib/learner-gate";
 
@@ -22,6 +23,13 @@ export default async function RegisterPage() {
         Payment stays on Shopify.
       </p>
       <LearnerRegisterForm />
+      <p className="mt-8 text-base text-[#66727A]">
+        Don&apos;t have approval yet?{" "}
+        <Link href="/request-access" className="font-medium text-[#0B7F86] underline">
+          Request access
+        </Link>
+        .
+      </p>
     </main>
   );
 }

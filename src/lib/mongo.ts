@@ -90,6 +90,24 @@ async function ensureIndexes(db: Db): Promise<void> {
       },
     },
   );
+  await db.collection("entitlements").createIndex(
+    { approve_token_hash: 1 },
+    {
+      unique: true,
+      partialFilterExpression: {
+        approve_token_hash: { $type: "string" },
+      },
+    },
+  );
+  await db.collection("entitlements").createIndex(
+    { reject_token_hash: 1 },
+    {
+      unique: true,
+      partialFilterExpression: {
+        reject_token_hash: { $type: "string" },
+      },
+    },
+  );
   await db
     .collection("access_grant_audits")
     .createIndex({ audit_id: 1 }, { unique: true });

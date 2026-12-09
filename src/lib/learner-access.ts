@@ -1,4 +1,12 @@
 import {
+  approvePendingEntitlement,
+  hasActiveShopifyPurchase,
+  isEntitlementPending,
+  manualAccessPaidThrough,
+  manualGrantAllowsRegistration,
+  manualGrantCoversAccess,
+} from "@/lib/access-request";
+import {
   deliverGrantInvitation,
   learnerSiteUrl,
   sendWithResend,
@@ -68,11 +76,7 @@ export function registrationGate(
   email: string,
 ): RegistrationGate {
   const matching = rows.filter((row) => entitlementMatchesEmail(row, email));
-  if (
-    matching.some(
-      (row) => row.source === "MANUAL_GRANT" && row.status === "ACTIVE",
-    )
-  ) {
+  if (matching.some((row) => manualGrantAllowsRegistration(row))) {
     return "granted";
   }
   if (matching.some((row) => row.source === "SHOPIFY")) {
@@ -112,7 +116,7 @@ export function learnerHasAccess(
       return false;
     }
     if (row.source === "MANUAL_GRANT") {
-      return true;
+      return manualGrantCoversAccess(row, now);
     }
     if (row.source === "SHOPIFY") {
       return shopifyPaidThroughCovers(row.paid_through_at, now);
@@ -188,6 +192,8 @@ export async function insertManualGrant(
 }
 
 const ACTIVE_GRANT_REASON = "This email already has an active manual grant.";
+const PURCHASED_SUBSCRIPTION_REASON =
+  "This learner already has an active purchased subscription.";
 
 export type UnpaidGrantDecision =
   | { ok: true; email: string }
@@ -207,7 +213,8 @@ export function decideUnpaidManualGrant(
       row.source === "MANUAL_GRANT" &&
       row.status === "ACTIVE" &&
       row.email_hint !== null &&
-      normalizeLearnerEmail(row.email_hint) === hint,
+      normalizeLearnerEmail(row.email_hint) === hint &&
+      !isEntitlementPending(row),
   );
   if (activeGrant) {
     return { ok: false, email: hint, reason: ACTIVE_GRANT_REASON };
@@ -230,10 +237,16 @@ export function buildUnclaimedManualGrant(email: string, now: Date): Entitlement
     shopify_customer_id: null,
     shopify_subscription_id: null,
     email_hint: hint,
-    paid_through_at: null,
+    paid_through_at: manualAccessPaidThrough(now),
     revoked_at: null,
     created_at: now,
     updated_at: now,
+    access_phase: "awaiting",
+    request_name: null,
+    request_context: null,
+    approve_token_hash: null,
+    reject_token_hash: null,
+    action_token_expires_at: null,
   };
 }
 
@@ -255,9 +268,55 @@ export async function grantUnpaidAccess(input: {
   const hint = normalizeLearnerEmail(input.email);
   const collection = await entitlements();
   const existing = await collection
-    .find({ source: "MANUAL_GRANT", email_hint: hint })
+    .find({ email_hint: hint })
     .collation({ locale: "en", strength: 2 })
     .toArray();
+
+  if (hasActiveShopifyPurchase(existing, now)) {
+    await recordAccessGrantAudit({
+      actorAdminId: input.actorAdminId,
+      email: hint,
+      occurredAt: now,
+      outcome: "REJECTED",
+      reason: PURCHASED_SUBSCRIPTION_REASON,
+      entitlementId: null,
+      event: "MANUAL_GRANT",
+    });
+    return {
+      outcome: "REJECTED",
+      email: hint,
+      reason: PURCHASED_SUBSCRIPTION_REASON,
+      entitlement_id: null,
+      invitation_sent: null,
+    };
+  }
+
+  const pending = existing.find(isEntitlementPending);
+  if (pending) {
+    const approved = await approvePendingEntitlement({
+      entitlementId: pending.entitlement_id,
+      actorAdminId: input.actorAdminId,
+      now,
+      sendInvitation: input.sendInvitation,
+    });
+    if (!approved.ok) {
+      return {
+        outcome: "REJECTED",
+        email: hint,
+        reason: approved.reason,
+        entitlement_id: null,
+        invitation_sent: null,
+      };
+    }
+    return {
+      outcome: "GRANTED",
+      email: hint,
+      reason: null,
+      entitlement_id: pending.entitlement_id,
+      invitation_sent: approved.invitation_sent ?? null,
+    };
+  }
+
   const decision = decideUnpaidManualGrant(hint, existing);
 
   if (!decision.ok) {
@@ -268,6 +327,7 @@ export async function grantUnpaidAccess(input: {
       outcome: "REJECTED",
       reason: decision.reason,
       entitlementId: null,
+      event: "MANUAL_GRANT",
     });
     return {
       outcome: "REJECTED",
@@ -297,6 +357,7 @@ export async function grantUnpaidAccess(input: {
       outcome: "REJECTED",
       reason: ACTIVE_GRANT_REASON,
       entitlementId: null,
+      event: "MANUAL_GRANT",
     });
     return {
       outcome: "REJECTED",
@@ -328,6 +389,7 @@ export async function grantUnpaidAccess(input: {
     reason: invitation.sent ? null : `Invitation not sent: ${invitation.error}`,
     entitlementId: row.entitlement_id,
     invitationSent: invitation.sent,
+    event: "MANUAL_GRANT",
   });
   return {
     outcome: "GRANTED",
@@ -356,6 +418,7 @@ async function recordAccessGrantAudit(input: {
   reason: string | null;
   entitlementId: string | null;
   invitationSent?: boolean;
+  event?: AccessGrantAudit["event"];
 }): Promise<void> {
   const audit: AccessGrantAudit = {
     audit_id: newPermanentId(),
@@ -366,6 +429,7 @@ async function recordAccessGrantAudit(input: {
     reason: input.reason,
     entitlement_id: input.entitlementId,
     invitation_sent: input.invitationSent ?? null,
+    event: input.event ?? "MANUAL_GRANT",
   };
   await (await accessGrantAudits()).insertOne(audit);
 }

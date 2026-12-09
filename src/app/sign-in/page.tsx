@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LearnerSignInForm } from "@/components/LearnerSignInForm";
 import { redirectSignedInLearner } from "@/lib/learner-gate";
 
@@ -21,6 +22,13 @@ export default async function SignInPage() {
         8-digit code to confirm it is you.
       </p>
       <LearnerSignInForm />
+      <p className="mt-8 text-base text-[#66727A]">
+        Need access?{" "}
+        <Link href="/request-access" className="font-medium text-[#0B7F86] underline">
+          Request access
+        </Link>
+        .
+      </p>
     </main>
   );
 }
