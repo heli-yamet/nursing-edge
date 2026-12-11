@@ -98,8 +98,8 @@ export function mergeTimelineEntryKeysDesc(
   const merged: TimelineCursorKey[] = [];
 
   while (merged.length < limit + 1) {
-    let nextAttempt = attemptKeys[attemptIndex] ?? null;
-    let nextSkip = skipKeys[skipIndex] ?? null;
+    const nextAttempt = attemptKeys[attemptIndex] ?? null;
+    const nextSkip = skipKeys[skipIndex] ?? null;
 
     if (!nextAttempt && !nextSkip) {
       break;
