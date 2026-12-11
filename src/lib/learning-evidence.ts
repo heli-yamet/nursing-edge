@@ -1,3 +1,7 @@
+import {
+  clampAdminListLimit,
+  decodeAdminCursor,
+} from "@/lib/admin-pagination";
 import { topicIdForVersion, type TopicBindingLookup } from "@/lib/learner-progress";
 import { LEARNER_TOPICS, type LearnerTopicId } from "@/lib/learner-topics";
 import type {
@@ -80,6 +84,18 @@ export type LearningEvidenceSummary = {
   topics: { topic_id: LearnerTopicId; name: string }[];
 };
 
+export type LearningEvidenceListCursor = {
+  committed_at: string;
+  attempt_id: string;
+};
+
+export type LearningEvidencePage = {
+  summary: Omit<LearningEvidenceSummary, "rows"> | null;
+  rows: LearningEvidenceRow[];
+  next_cursor: string | null;
+  topics: { topic_id: LearnerTopicId; name: string }[];
+};
+
 const CONFIDENCE_SET = new Set<Confidence>(["UNSURE", "SURE", "CONFIDENT"]);
 const SIX_STATE_SET = new Set<SixState>([
   "CORRECT_UNSURE",
@@ -119,6 +135,34 @@ export function classifyReviewEvidenceOutcome(
     }
   }
   return "OTHER";
+}
+
+export function matchesLearningEvidenceFilters(
+  row: EnrichedAttempt,
+  filters: LearningEvidenceFilters,
+): boolean {
+  if (!inDateRange(row.committed_at, filters.from, filters.to)) {
+    return false;
+  }
+  if (filters.topic_id !== null && row.topic_id !== filters.topic_id) {
+    return false;
+  }
+  if (filters.format !== null && row.format !== filters.format) {
+    return false;
+  }
+  if (filters.confidence !== null && row.confidence !== filters.confidence) {
+    return false;
+  }
+  if (filters.six_state !== null && row.six_state !== filters.six_state) {
+    return false;
+  }
+  if (filters.session_type !== null && row.session_type !== filters.session_type) {
+    return false;
+  }
+  if (!reviewOutcomeMatches(filters.review_outcome, row.review_outcome)) {
+    return false;
+  }
+  return true;
 }
 
 function reviewOutcomeMatches(
@@ -174,39 +218,7 @@ export function filterAndSummarizeLearningEvidence(input: {
   const limit = input.rowLimit ?? 200;
   const matched: EnrichedAttempt[] = [];
   for (const row of input.attempts) {
-    if (!inDateRange(row.committed_at, input.filters.from, input.filters.to)) {
-      continue;
-    }
-    if (
-      input.filters.topic_id !== null &&
-      row.topic_id !== input.filters.topic_id
-    ) {
-      continue;
-    }
-    if (input.filters.format !== null && row.format !== input.filters.format) {
-      continue;
-    }
-    if (
-      input.filters.confidence !== null &&
-      row.confidence !== input.filters.confidence
-    ) {
-      continue;
-    }
-    if (
-      input.filters.six_state !== null &&
-      row.six_state !== input.filters.six_state
-    ) {
-      continue;
-    }
-    if (
-      input.filters.session_type !== null &&
-      row.session_type !== input.filters.session_type
-    ) {
-      continue;
-    }
-    if (
-      !reviewOutcomeMatches(input.filters.review_outcome, row.review_outcome)
-    ) {
+    if (!matchesLearningEvidenceFilters(row, input.filters)) {
       continue;
     }
     matched.push(row);
@@ -222,25 +234,7 @@ export function filterAndSummarizeLearningEvidence(input: {
         right.committed_at.getTime() - left.committed_at.getTime(),
     )
     .slice(0, limit)
-    .map(
-      (row): LearningEvidenceRow => ({
-        attempt_id: row.attempt_id,
-        learner_id: row.learner_id,
-        committed_at: row.committed_at.toISOString(),
-        session_type: row.session_type as EvidenceSessionType,
-        format: row.format,
-        topic_id: row.topic_id,
-        topic_name: row.topic_id
-          ? (LEARNER_TOPICS.find((topic) => topic.topic_id === row.topic_id)
-              ?.name ?? null)
-          : null,
-        correct: row.correct,
-        confidence: row.confidence,
-        six_state: row.six_state,
-        review_outcome: row.review_outcome,
-        role: row.role,
-      }),
-    );
+    .map((row) => enrichedToEvidenceRow(row));
 
   return {
     filters: input.filters,
@@ -264,6 +258,43 @@ export function parseIsoDate(value: string | null): Date | null {
     return null;
   }
   return parsed;
+}
+
+function isEvidenceListCursor(value: unknown): value is LearningEvidenceListCursor {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const record = value as LearningEvidenceListCursor;
+  return (
+    typeof record.committed_at === "string" &&
+    typeof record.attempt_id === "string"
+  );
+}
+
+export function parseLearningEvidenceListParams(
+  params: URLSearchParams,
+):
+  | {
+      ok: true;
+      filters: LearningEvidenceFilters;
+      cursor: LearningEvidenceListCursor | null;
+      limit: number;
+    }
+  | { ok: false; reason: string } {
+  const filtersParsed = parseLearningEvidenceFilters(params);
+  if (!filtersParsed.ok) {
+    return filtersParsed;
+  }
+  const cursor = decodeAdminCursor(params.get("cursor"), isEvidenceListCursor);
+  if (params.get("cursor")?.trim() && cursor === null) {
+    return { ok: false, reason: "cursor is not valid." };
+  }
+  return {
+    ok: true,
+    filters: filtersParsed.filters,
+    cursor,
+    limit: clampAdminListLimit(params.get("limit")),
+  };
 }
 
 export function parseLearningEvidenceFilters(
@@ -348,6 +379,48 @@ export function parseLearningEvidenceFilters(
       session_type,
       review_outcome: reviewRaw as ReviewOutcomeFilter,
     },
+  };
+}
+
+export function enrichedToEvidenceRow(row: EnrichedAttempt): LearningEvidenceRow {
+  return {
+    attempt_id: row.attempt_id,
+    learner_id: row.learner_id,
+    committed_at: row.committed_at.toISOString(),
+    session_type: row.session_type as EvidenceSessionType,
+    format: row.format,
+    topic_id: row.topic_id,
+    topic_name: row.topic_id
+      ? (LEARNER_TOPICS.find((topic) => topic.topic_id === row.topic_id)?.name ??
+        null)
+      : null,
+    correct: row.correct,
+    confidence: row.confidence,
+    six_state: row.six_state,
+    review_outcome: row.review_outcome,
+    role: row.role,
+  };
+}
+
+export function evidenceAttemptCursorQuery(
+  cursor: LearningEvidenceListCursor,
+): Record<string, unknown> {
+  const committedAt = new Date(cursor.committed_at);
+  return {
+    $or: [
+      { committed_at: { $lt: committedAt } },
+      {
+        committed_at: committedAt,
+        attempt_id: { $lt: cursor.attempt_id },
+      },
+    ],
+  };
+}
+
+export function toEvidenceListCursor(row: EnrichedAttempt): LearningEvidenceListCursor {
+  return {
+    committed_at: row.committed_at.toISOString(),
+    attempt_id: row.attempt_id,
   };
 }
 

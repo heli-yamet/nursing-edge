@@ -4,9 +4,12 @@ import { systemClock } from "@/lib/clock";
 import {
   applyLinkDecisions,
   createMongoLinkDecisionStore,
-  listAdminLinks,
   parseLinkDecisionBody,
 } from "@/lib/link-decisions";
+import {
+  listAdminLinksPage,
+  parseAdminLinkListParams,
+} from "@/lib/link-decisions-page";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,8 +24,16 @@ export async function GET(req: Request) {
     if (!auth.ok) {
       return auth.response;
     }
-    const links = await listAdminLinks();
-    return jsonWithAdminCors(req, { ok: true, links });
+    const parsed = parseAdminLinkListParams(new URL(req.url).searchParams);
+    if (!parsed.ok) {
+      return jsonWithAdminCors(req, { ok: false, reason: parsed.reason }, 400);
+    }
+    const page = await listAdminLinksPage(parsed.query);
+    return jsonWithAdminCors(req, {
+      ok: true,
+      links: page.items,
+      next_cursor: page.next_cursor,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "server_error";
     return jsonWithAdminCors(req, { ok: false, error: message }, 500);
